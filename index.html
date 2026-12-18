@@ -671,7 +671,7 @@ function switchDs(ds){
  let rows;
  if(ds==='sample'){rows=dedupe(SAMPLE.creators.map(r=>({...r,lists:[r.list]})));
   const m={};SAMPLE.creators.forEach(r=>{if(r.man)m[r.id]={...r.man}});manual={...m,...store.get(K('manual'),{})};
-  track=store.get(K('track'),null)??demoTrack();
+  {const st=store.get(K('track'),null);track=!st||(Object.keys(st).length&&Object.values(st).every(x=>x.demo))?demoTrack():st}
  }else{rows=store.get('tca-data-own',[]);manual=store.get(K('manual'),{});track=store.get(K('track'),{})}
  langPref=store.get(K('lang'),{});
  S.data=rows;S.preAll=false;store.set('tca-ds',ds);
