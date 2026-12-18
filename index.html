@@ -79,8 +79,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <p class="sub">导入达人名单，Agent 按规则完成初筛、四维打分和话术生成；关键判断留给人。</p>
 <div class="cta"><a class="btn" href="#workbench">打开工作台</a><a class="btn ghost" href="#findings">看项目发现</a></div>
 <div class="phone" aria-hidden="true"><div class="screen">
-<div class="top"><span>复筛结果</span><span>33 位候选</span></div>
-<h4>优先建联</h4><div class="s">双层可抽拉置物架 · 美区</div>
+<div class="top"><span>复筛结果</span><span id="phoneN">复筛候选</span></div>
+<h4>合作达人</h4><div class="s">双层可抽拉置物架 · 美区</div>
 <div id="phoneList"></div>
 </div></div>
 </header>
@@ -589,7 +589,8 @@ const goTab=id=>{showTab(id);$('#workbench').scrollIntoView({block:'start'})};
 /* ---------- hero phone ---------- */
 const PH=[['Vanessa','50+ 口播 · 厨房浴室实拍',78,'优先合作','#1d8f4e'],['Maria','西语厨房实拍 · 信任度高',71,'可合作','#0071e3'],['TheCrazyGoatShop','西语测评 · 演示清晰',70,'可合作','#5e5ce6'],['Kaeli','生活随拍 · 偶有爆款',65,'候补','#ff9f0a'],["Riley's stylish nest",'竞品品牌号 V8',null,'淘汰','#ff453a']];
 const pcls={'已建联':'p-已建联','已回复':'p-已回复','已寄样':'p-已寄样','已到货':'p-已到货','已发布':'p-已发布','已停止':'p-已停止','跟进中':'p-pri','优先合作':'p-pri','可合作':'p-ok','候补':'p-wait','不合作':'p-no','淘汰':'p-out','待确认':'p-conf','待定（人工复核）':'p-pend','拓展试投':'p-trial','暂缓':'p-no','进入复筛':'p-pri','待补数据':'p-no'};
-$('#phoneList').innerHTML=PH.map(([n,t,s,tier,c])=>`<div class="cr"><div class="av" style="background:${c}">${esc(n[0])}</div><div><div class="nm">${esc(n)}</div><div class="tg">${esc(t)}</div></div><div style="text-align:right"><div class="sc">${s??'—'}</div><span class="pill ${pcls[tier]}">${tier}</span></div></div>`).join('');
+function renderPhone(){const tid={Vanessa:'nessrose05',Maria:'mary_pradera',TheCrazyGoatShop:'thecrazygoatshop',Kaeli:'kaeli_morris'};const TS=S.ds==='sample'?track:{};$('#phoneN').textContent=S.ds==='sample'?`${S.res.length} 位候选`:'示例';
+$('#phoneList').innerHTML=PH.map(([n,t,s,tier0,c])=>{const tier=TS[tid[n]]?.st||(tier0==='候补'?'可合作':tier0);return `<div class="cr"><div class="av" style="background:${c}">${esc(n[0])}</div><div><div class="nm">${esc(n)}</div><div class="tg">${esc(t)}</div></div><div style="text-align:right"><div class="sc">${s??'—'}</div><span class="pill ${pcls[tier]}">${tier}</span></div></div>`}).join('')}
 
 /* ---------- merge / dedupe ---------- */
 const TRIAL=['宠物','母婴','拓展'];
@@ -1148,7 +1149,7 @@ $('#carPrev').addEventListener('click',()=>step(-1));$('#carNext').addEventListe
 car.tabIndex=0;car.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
 /* ---------- run ---------- */
-function runRes(){rescreen();renderRes();fillOutreach();fillBrief();renderToday();renderFindings()}
+function runRes(){rescreen();renderRes();renderPhone();fillOutreach();fillBrief();renderToday();renderFindings()}
 function runAll(){prescreen();renderPre();runRes()}
 syncCtl();
 const last=store.get('tca-ds','sample');
