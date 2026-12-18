@@ -179,7 +179,7 @@ a.tt{color:var(--blue);text-decoration:none;font-size:12px;margin-left:6px}
 <div>
 <div class="box">
 <div class="row" style="justify-content:space-between"><h3 style="margin:0">跟进看板</h3><span class="tiny">在建联话术里点“记为已发送”，达人会自动加入这里</span></div>
-<div class="scroll" style="margin-top:12px"><table class="stack board" id="board"><thead><tr><th>达人</th><th>状态</th><th>日期</th><th>约定发布</th><th>样品订单号</th><th>提醒</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="scroll" style="margin-top:12px"><table class="stack board" id="board"><thead><tr><th>达人</th><th>状态</th><th>日期</th><th>约定发布</th><th>样品订单号</th><th>投流</th><th>提醒</th><th></th></tr></thead><tbody></tbody></table></div>
 </div>
 <div class="box">
 <h3>数据备份</h3>
@@ -225,7 +225,7 @@ a.tt{color:var(--blue);text-decoration:none;font-size:12px;margin-left:6px}
 <label class="fld" style="margin:0;flex:1 1 200px"><span>这份名单属于</span><select id="listType"><option value="竞品">竞品 / 同类目达人</option><option value="拓展">拓展人群（小批量试投）</option></select></label>
 <label class="fld" style="margin:0;flex:1 1 200px"><span>导入方式</span><select id="importMode"><option value="append">追加到我的数据（同一 ID 自动合并）</option><option value="replace">替换我的数据</option></select></label>
 </div>
-<p class="small mute" style="margin-top:14px">必需列：<b>达人昵称</b>、<b>达人ID</b>。初筛要用播放数据：有<b>近期播放</b>（多条视频播放量，用逗号分隔）时按中位数判断，否则用<b>近28天平均播放</b>；两样都没有的达人会进入“待补数据”。</p>
+<p class="small mute" style="margin-top:14px">必需列：<b>达人昵称</b>、<b>达人ID</b>（带不带 @、大小写都会统一）。数字可以写 2.3万、12K、1.2M。初筛要用播放数据：有<b>近期播放</b>（多条视频播放量，用分号或 / 分隔，例如 1200; 900; 2,100）时按中位数判断，否则用<b>近28天平均播放</b>；两样都没有的达人会进入“待补数据”。</p>
 <div class="cols" id="colList"></div>
 <div class="row" style="margin-top:12px"><button class="btn grey sm" id="copyTpl">复制表头模板</button><span class="tiny" id="tplMsg"></span></div>
 <div id="importMsg"></div>
@@ -319,6 +319,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <p class="wsum" id="wsum"></p>
 <div class="kv"><span>优先合作分数线</span><output id="o_pri"></output></div><input type="range" id="pri" min="60" max="95" step="1">
 <div class="kv"><span>可合作分数线</span><output id="o_ok"></output></div><input type="range" id="ok" min="40" max="80" step="1">
+<p class="tiny">优先线总是高于可合作线，拖动时会自动联动。</p>
+<label class="chk" style="margin-top:8px"><span style="display:flex;gap:6px;align-items:center;min-height:40px"><input type="checkbox" id="calOn">用 AI 校准修正待确认达人的预估分</span></label>
+<p class="tiny" id="calNote"></p>
 </div>
 <div class="box small mute">
 <b style="color:var(--ink)">AI 排序，人来决定</b><br>AI 只负责按预估分排序、标出疑点；没经过人工确认的达人一律显示“待确认”，不会进建联清单。点开卡片看完视频后拖动滑块确认。
@@ -327,6 +330,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="box">
 <div class="row" style="justify-content:space-between"><h3 style="margin:0">复筛结果</h3><div class="row"><button class="btn grey sm" id="copyRes">复制 CSV</button><button class="btn grey sm" id="dlRes">下载 CSV</button></div></div>
 <div class="sum4" id="resSum"></div>
+<input class="search" id="resQ" type="search" placeholder="搜索达人昵称" aria-label="搜索复筛达人" style="width:100%;margin-bottom:12px">
 <div id="resVs"></div>
 <div id="resCards"></div>
 </div>
@@ -408,6 +412,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <p class="tiny">收到视频后逐项勾选：3 项必过全部通过，其余 5 项至少 4 项。</p>
 <div id="qList"></div>
 <div class="verdict" id="qVerdict"></div>
+<div class="row" id="qAct" style="margin-top:10px" hidden><button class="btn sm" id="qPass">审核通过，记到看板</button><button class="btn sm grey" id="qFix">生成修改意见</button><button class="btn sm grey" id="qCopy" hidden>复制修改意见</button></div>
+<div class="out" id="qOut" hidden style="margin-top:10px;min-height:0"></div>
 </div>
 </div>
 <div class="box">
@@ -484,8 +490,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="box">
 <div class="row" style="justify-content:space-between"><h3 style="margin:0" id="bTitle">批量复盘</h3><button class="btn grey sm" id="bCopyCsv">复制 CSV</button></div>
 <div class="roi" id="bSum" style="margin-top:14px"></div>
-<div class="scroll"><table class="stack" id="bTable"><thead><tr><th>达人</th><th>看板状态</th><th>视频</th><th>播放</th><th>点击率</th><th>下单率</th><th>订单</th><th>GMV</th><th>投入</th><th>ROI</th><th>主要问题</th><th>续约建议</th></tr></thead><tbody></tbody></table></div>
-<p class="tiny" style="margin-top:10px">续约建议综合诊断和 ROI：出单 ≥ 50（模拟门槛）或爆款 → 长期合作；回本但有短板 → 共创再试；未发布 → 先催拍。</p>
+<div class="scroll"><table class="stack" id="bTable"><thead><tr><th>达人</th><th>看板状态</th><th>视频</th><th>播放</th><th>点击率</th><th>下单率</th><th>订单</th><th>GMV</th><th>投入</th><th>ROI</th><th>主要问题</th><th>续约建议与依据</th></tr></thead><tbody></tbody></table></div>
+<p class="tiny" style="margin-top:10px">规则：出单 ≥ 50（模拟门槛）或爆款 → 长期合作；回本且各环节达标 → 长期合作；回本但有短板 → 共创再试；未回本、只拍过一条且问题在视频里 → 最后一次共创；其余未回本 → 停止合作；已寄样未发布 → 先催拍；不在看板 → 先确认是否合作过。</p>
 </div>
 </div>
 </div>
@@ -571,7 +577,7 @@ const md=s=>{const d=parseD(s);return d?`${d.getMonth()+1} 月 ${d.getDate()} �
 const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y);const p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return s[lo]+(s[hi]-s[lo])*(p-lo)};
 
 /* ---------- state ---------- */
-const DEF={maxFans:1000000,minViews:500,vetoViews:100,liveSess:8,liveSales:50,pendDays:30,maxDays:90,quota:10,wc:35,wd:25,ws:20,wa:20,pri:75,ok:60,brands:'uforu',slots:5};
+const DEF={cal:true,maxFans:1000000,minViews:500,vetoViews:100,liveSess:8,liveSales:50,pendDays:30,maxDays:90,quota:10,wc:35,wd:25,ws:20,wa:20,pri:75,ok:60,brands:'uforu',slots:5};
 let cfg={...DEF,...store.get('tca-cfg',{})};
 const S={ds:'sample',data:[],pre:[],res:[],preFilter:'全部',preAll:false};
 let manual={},track={},langPref={};
@@ -596,7 +602,8 @@ $('#phoneList').innerHTML=PH.map(([n,t,s,tier0,c])=>{const tier=TS[tid[n]]?.st||
 const TRIAL=['宠物','母婴','拓展'];
 function dedupe(rows){
  const m=new Map();
- for(const r of rows){
+ for(const r0 of rows){
+  const r={...r0,id:normId(r0.id)};
   const o=m.get(r.id);
   if(!o){m.set(r.id,{...r,lists:[...(r.lists||[r.list])]});continue}
   for(const l of (r.lists||[r.list]))if(!o.lists.includes(l))o.lists.push(l);
@@ -619,24 +626,27 @@ function mapRow(r,listName){
  const o={};const keys=Object.keys(r);
  for(const[k,al]of Object.entries(ALIAS)){const hit=al.find(a=>keys.includes(a));if(hit!=null&&r[hit]!==''&&r[hit]!=null)o[k]=r[hit]}
  if(!o.name||!o.id)return null;
- o.name=String(o.name).trim();o.id=String(o.id).trim().replace(/^@/,'');
- for(const f of NUMF)if(o[f]!=null){const n=parseFloat(String(o[f]).replace(/[,$\s]/g,''));o[f]=isNaN(n)?undefined:n}
+ o.name=String(o.name).trim();o.id=normId(o.id);if(!o.id)return null;
+ for(const f of NUMF)if(o[f]!=null){const n=numU(o[f]);o[f]=n==null?undefined:n}
  if(o.last!=null)o.last=dstr(o.last);
  o.upd=o.upd!=null&&parseD(dstr(o.upd))?iso(parseD(dstr(o.upd))):iso(TODAY);
- if(o.vids!=null)o.vids=String(o.vids).split(/[\s,，;；]+/).map(Number).filter(n=>!isNaN(n)&&n>=0).map(v=>[v,null]);
+ if(o.vids!=null){o.vids=splitViews(o.vids).map(v=>[v,null]);if(!o.vids.length)delete o.vids}
  o.list=o.list?String(o.list):listName;o.lists=[o.list];
  o.fans=o.fans||0;o.sales=o.sales||0;
  return o;
 }
+const normId=s=>String(s??'').trim().replace(/^@+/,'').toLowerCase();
+function numU(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;let s=String(v).trim().replace(/[$＄\s]/g,'').replace(/,(?=\d{3}(\D|$))/g,'');const m=s.match(/^(-?\d+(?:\.\d+)?)(万|w|W|千|k|K|m|M|百万)?\+?$/);if(!m)return null;const mul={'万':1e4,w:1e4,W:1e4,'千':1e3,k:1e3,K:1e3,m:1e6,M:1e6,'百万':1e6}[m[2]]||1;return Math.round(parseFloat(m[1])*mul*100)/100}
+function splitViews(v){const s=String(v??'').trim();if(!s)return[];const parts=/[;；\/|、\n\t]|\s{1,}/.test(s.replace(/,\s+/g,',').replace(/^\s+|\s+$/g,''))?s.split(/[;；\/|、\n\t]+|\s+/):s.split(/[,，]/);return parts.map(x=>numU(x)).filter(n=>n!=null&&n>=0)}
+async function readSheet(f){const X=await loadXLSX();let wb;if(/\.(csv|txt)$/i.test(f.name)){let txt=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result));fr.onerror=()=>no(new Error('文件读取失败'));fr.readAsText(f,'utf-8')});txt=txt.replace(/^\uFEFF/,'');wb=X.read(txt,{type:'string',raw:true})}else{const ab=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(new Error('文件读取失败'));fr.readAsArrayBuffer(f)});wb=X.read(ab,{type:'array',cellDates:true})}const ws=wb.Sheets[wb.SheetNames[0]];const rows=X.utils.sheet_to_json(ws,{defval:'',raw:true});const head=(X.utils.sheet_to_json(ws,{header:1})[0]||[]).map(String);return{rows:rows.map(r=>{const o={};for(const[k,v]of Object.entries(r))o[String(k).trim().replace(/^\uFEFF/,'')]=v;return o}),head}}
 let XLSXp=null;
 const loadXLSX=()=>XLSXp??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXp=null;no(new Error('表格解析库加载失败，请检查网络后重试'))};document.head.appendChild(s)});
 async function handleFile(f){
  const msg=$('#importMsg');msg.innerHTML=`<p class="small mute" style="margin-top:12px">正在读取 ${esc(f.name)}…</p>`;
  try{
-  const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-  const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const{rows,head}=await readSheet(f);
   const mapped=rows.map(r=>mapRow(r,$('#listType').value)).filter(Boolean);
-  if(!mapped.length)throw new Error('没有找到“达人昵称”和“达人ID”两列，请对照下方表头检查');
+  if(!mapped.length)throw new Error(`没有找到“达人昵称”和“达人ID”两列。读到的表头是：${head.join('、')||'（空）'}`);
   const base=$('#importMode').value==='append'?store.get('tca-data-own',[]):[];
   const merged=dedupe([...base,...mapped]);
   if(!store.set('tca-data-own',merged))throw new Error('浏览器存储空间不足，数据只在本次打开时有效');
@@ -652,8 +662,8 @@ drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile
 
 /* ---------- datasets ---------- */
 function demoTrack(){const D=n=>iso(addD(TODAY,-n));const t=(id,name,st,d,x)=>({[id]:{name,st,d,...x,demo:true}});
- return{...t('nessrose05','Vanessa','已发布',{已建联:D(26),已回复:D(25),已寄样:D(24),已到货:D(20),已发布:D(14)},{due:D(13),spark:D(13),v:'点名具体视频',lang:'en',order:'5781 2346 0098'}),
- ...t('mary_pradera','Maria','已发布',{已建联:D(24),已回复:D(22),已寄样:D(21),已到货:D(17),已发布:D(9)},{due:D(12),spark:D(8),v:'夸风格 / 人设',lang:'es',order:'5781 2346 0121'}),
+ return{...t('nessrose05','Vanessa','已发布',{已建联:D(26),已回复:D(25),已寄样:D(24),已到货:D(20),已发布:D(14)},{due:D(13),spark:D(13),sparkGot:D(12),ads:D(11),v:'点名具体视频',lang:'en',order:'5781 2346 0098'}),
+ ...t('mary_pradera','Maria','已发布',{已建联:D(24),已回复:D(22),已寄样:D(21),已到货:D(17),已发布:D(9)},{due:D(12),spark:D(8),sparkGot:D(7),v:'夸风格 / 人设',lang:'es',order:'5781 2346 0121'}),
  ...t('thecrazygoatshop','TheCrazyGoatShop','已发布',{已建联:D(20),已回复:D(19),已寄样:D(18),已到货:D(13),已发布:D(4)},{due:D(8),v:'点名具体视频',lang:'es',order:'5781 2346 0157'}),
  ...t('kaeli_morris','Kaeli','已到货',{已建联:D(20),已回复:D(17),已寄样:D(16),已到货:D(12)},{due:D(5),nudge:D(4),v:'点名具体视频',lang:'en',order:'5781 2346 0163'})}}
 function switchDs(ds){
@@ -777,13 +787,16 @@ function rescreen(){
   const raw={c:conf?m.c:e.c[0],d:ds.d,s:conf?m.s:e.s[0],a:conf?m.a:e.a[0]};
   const sc={c:scale(raw.c,35,cfg.wc),d:scale(raw.d,25,cfg.wd),s:scale(raw.s,20,cfg.ws),a:scale(raw.a,20,cfg.wa)};
   const total=Math.round((sc.c+sc.d+sc.s+sc.a)*10)/10;
-  const est=Math.round((scale(e.c[0],35,cfg.wc)+sc.d+scale(e.s[0],20,cfg.ws)+scale(e.a[0],20,cfg.wa))*10)/10;
+  const noS=!!e.s[2],estRaw=scale(e.c[0],35,cfg.wc)+sc.d+(noS?0:scale(e.s[0],20,cfg.ws))+scale(e.a[0],20,cfg.wa);
+  const est=Math.round((noS&&wsum()-cfg.ws>0?estRaw*wsum()/(wsum()-cfg.ws):estRaw)*10)/10;
   const veto=[];
   if(String(m.note||'').includes('竞品'))veto.push('V8 竞品品牌号（人工判断）');
   if(['刷量','可疑'].includes(m.q))veto.push('V2 评论区疑似刷量');
   const tier=veto.length?'淘汰':conf?tierOf(total,[]):'待确认';
   return{...r,raw,sc,total,est,conf,e,ds,veto,tier,estTier:tierOf(est,[])};
  });
+ {const cf=S.res.filter(r=>r.conf);S.calB=null;if(cf.length>=3){const av=f=>cf.reduce((s,r)=>s+f(r),0)/cf.length;S.calB={c:av(r=>scale(r.e.c[0],35,cfg.wc)-r.sc.c),s:av(r=>r.e.s[2]?0:scale(r.e.s[0],20,cfg.ws)-r.sc.s),a:av(r=>scale(r.e.a[0],20,cfg.wa)-r.sc.a)}}
+  S.res.forEach(r=>{r.estC=null;if(!r.conf&&cfg.cal&&S.calB){const b=S.calB.c+(r.e.s[2]?0:S.calB.s)+S.calB.a;r.estC=Math.round((r.est-b)*10)/10;r.estTierC=tierOf(r.estC,[])}})}
  S.res.forEach(r=>{r.tr=track[r.id]?track[r.id].st:null});
  const used=S.res.filter(r=>r.tr).length;S.slotsLeft=Math.max(0,cfg.slots-used);
  const ok=S.res.filter(r=>!r.tr&&r.conf&&(r.tier==='优先合作'||r.tier==='可合作')).sort((a,b)=>b.total-a.total);
@@ -800,17 +813,19 @@ function renderRes(){
  $('#resSum').innerHTML=[['跟进中','var(--green)'],['建联清单','var(--green)'],['候补','var(--blue)'],['待确认','var(--mute)'],['不合作','var(--mute)'],['淘汰','var(--red)']].map(([k,c])=>`<div><b style="color:${c}">${cnt[k]||0}</b><span>${k}</span></div>`).join('');
  const c=calib();
  $('#resVs').innerHTML=c?`<div class="vs"><span>AI 校准（${c.n} 位已确认）</span><span>AI 预估 <b>${c.est.toFixed(1)}</b> → 人工 <b>${c.man.toFixed(1)}</b></span><span>结论一致 <b>${c.agree}</b> / ${c.n}</span><span class="small">偏差最大：${c.dims[0][0]}，AI 平均${c.dims[0][1]>=0?'高':'低'}估 ${Math.abs(c.dims[0][1]).toFixed(1)} 分</span></div>`:(n?`<div class="vs"><span>还没有人工确认。点开“待确认”里排在前面的达人，看完视频后打分。</span></div>`:'');
- const card=r=>{const sc=r.conf||r.veto.length?r.total:r.est;const dimRow=(l,v,w)=>`<div class="dim"><span>${l}</span><div class="t"><div class="f" style="width:${w?Math.min(v/(w*100/(wsum()||1))*100,100):0}%"></div></div><span>${Math.round(v)}</span></div>`;const lab=r.tr?r.tr:r.slot?r.tier:r.wait?'候补':r.tier;const age=ageOf(r);
-  return `<div class="cc${r.slot||r.tr?' slot':''}" role="button" tabindex="0" data-id="${esc(r.id)}"><div class="h"><div><div class="nm">${esc(r.name)}</div><span class="pill ${pcls[lab]}">${lab}${r.tier==='待确认'?` · AI ${r.estTier}`:''}</span></div><div class="score${r.conf?'':' ai'}">${Math.round(sc)}</div></div><div class="dims">${dimRow('内容',r.sc.c,cfg.wc)}${dimRow('数据',r.sc.d,cfg.wd)}${!r.conf&&r.e.s[2]?'<div class="dim"><span>场景</span><span style="grid-column:2/4;color:var(--orange)">需人工看视频</span></div>':dimRow('场景',r.sc.s,cfg.ws)}${dimRow('受众',r.sc.a,cfg.wa)}</div><div class="ft"><span>${r.conf?'✓ 人工已确认':'AI 预估'} · 中位 ${wan(r.ds.notes.med)}</span><span class="upd${age>14?' old':''}">更新于 ${md(r.upd)}</span>${ttLink(r)}</div></div>`};
- const groups=[['跟进中',S.res.filter(r=>r.tr),'已在跟进看板里，显示当前状态'],['建联清单',S.res.filter(r=>r.slot).sort((a,b)=>b.total-a.total),`本轮 ${cfg.slots} 个名额，${cnt['跟进中']||0} 个已在跟进`],['候补',S.res.filter(r=>r.wait).sort((a,b)=>b.total-a.total),'名额满了，排在后面'],['待确认',S.res.filter(r=>r.tier==='待确认').sort((a,b)=>b.est-a.est),'按 AI 预估分排序，从上往下看视频确认'],['不合作',S.res.filter(r=>r.tier==='不合作').sort((a,b)=>b.total-a.total),''],['淘汰',S.res.filter(r=>r.tier==='淘汰'),'']];
+ const card=r=>{const sc=r.conf||r.veto.length?r.total:(r.estC??r.est);const dimRow=(l,v,w)=>`<div class="dim"><span>${l}</span><div class="t"><div class="f" style="width:${w?Math.min(v/(w*100/(wsum()||1))*100,100):0}%"></div></div><span>${Math.round(v)}</span></div>`;const lab=r.tr?r.tr:r.slot?r.tier:r.wait?'候补':r.tier;const age=ageOf(r);
+  return `<div class="cc${r.slot||r.tr?' slot':''}" role="button" tabindex="0" data-id="${esc(r.id)}"><div class="h"><div><div class="nm">${esc(r.name)}</div><span class="pill ${pcls[lab]}">${lab}${r.tier==='待确认'?` · AI ${r.estC!=null?r.estTierC+'（已校准）':r.estTier}`:''}</span></div><div class="score${r.conf?'':' ai'}">${Math.round(sc)}</div></div><div class="dims">${dimRow('内容',r.sc.c,cfg.wc)}${dimRow('数据',r.sc.d,cfg.wd)}${!r.conf&&r.e.s[2]?'<div class="dim"><span>场景</span><span style="grid-column:2/4;color:var(--orange)">需人工看视频</span></div>':dimRow('场景',r.sc.s,cfg.ws)}${dimRow('受众',r.sc.a,cfg.wa)}</div><div class="ft"><span>${r.conf?'✓ 人工已确认':'AI 预估'} · 中位 ${wan(r.ds.notes.med)}</span><span class="upd${age>14?' old':''}">更新于 ${md(r.upd)}</span>${ttLink(r)}</div></div>`};
+ const qq=($('#resQ')?.value||'').trim().toLowerCase();const F=a=>qq?a.filter(r=>String(r.name).toLowerCase().includes(qq)):a;
+ const groups=[['跟进中',S.res.filter(r=>r.tr),'已在跟进看板里，显示当前状态'],['建联清单',S.res.filter(r=>r.slot).sort((a,b)=>b.total-a.total),`本轮 ${cfg.slots} 个名额，${cnt['跟进中']||0} 个已在跟进`],['候补',S.res.filter(r=>r.wait).sort((a,b)=>b.total-a.total),'名额满了，排在后面'],['待确认',S.res.filter(r=>r.tier==='待确认').sort((a,b)=>(b.estC??b.est)-(a.estC??a.est)),`按 AI 预估分${S.calB&&cfg.cal?'（已按校准修正）':''}排序，从上往下看视频确认`],['不合作',S.res.filter(r=>r.tier==='不合作').sort((a,b)=>b.total-a.total),''],['淘汰',S.res.filter(r=>r.tier==='淘汰'),'']];
  const slotsLeft=S.slotsLeft-(cnt['建联清单']||0);
- $('#resCards').innerHTML=n?groups.map(([k,l,s])=>l.length||(k==='建联清单'&&slotsLeft>0)?`<div class="grp">${k} ${l.length}<small>${s}${k==='建联清单'&&slotsLeft>0?`，还空 ${slotsLeft} 个：先确认“待确认”里排前面的达人`:''}</small></div><div class="cards">${l.map(card).join('')}</div>`:'').join(''):'<p class="empty">先完成初筛；“进入复筛”的达人会出现在这里。</p>';
- const cs=calib();
+ $('#resCards').innerHTML=n?groups.map(([k,l,s])=>(l=F(l)).length||(!qq&&k==='建联清单'&&slotsLeft>0)?`<div class="grp">${k} ${l.length}<small>${s}${k==='建联清单'&&slotsLeft>0?`，还空 ${slotsLeft} 个：先确认“待确认”里排前面的达人`:''}</small></div><div class="cards">${l.map(card).join('')}</div>`:'').join(''):'<p class="empty">先完成初筛；“进入复筛”的达人会出现在这里。</p>';
+ const cs=calib();$('#calNote').textContent=S.calB?`根据 ${cs.n} 位人工确认：内容 ${S.calB.c>=0?'−':'+'}${Math.abs(S.calB.c).toFixed(1)}、场景 ${S.calB.s>=0?'−':'+'}${Math.abs(S.calB.s).toFixed(1)}、受众 ${S.calB.a>=0?'−':'+'}${Math.abs(S.calB.a).toFixed(1)} 分。只影响待确认达人的排序，不代替人工确认。`:'至少 3 位人工确认后才能校准。';
  $('#stCal').innerHTML=cs?`${cs.est-cs.man>=0?'−':'+'}${Math.abs(cs.est-cs.man).toFixed(1)}<small> 分</small>`:'—';
  $('#stCalP').textContent=cs?`${cs.n} 位人工确认后，平均分从 AI 预估的 ${cs.est.toFixed(1)} 变为 ${cs.man.toFixed(1)}；${cs.dims[0][0]}维度偏差最大`:'AI 预估分与人工确认分的平均偏差';
  $('#stPass').textContent=S.pre.filter(r=>r.st==='进入复筛').length;
  const TT=Object.values(track);$('#stTr').textContent=TT.length||'—';$('#stTrP').textContent=TT.length?`人工确认后进入跟进，${TT.filter(x=>x.d?.['已发布']).length} 位已发布、${TT.filter(x=>x.reviewed).length} 位已复盘`:'人工确认后进入建联、寄样、发布全流程跟进';
 }
+$('#resQ').addEventListener('input',renderRes);
 $('#resCards').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('.cc');if(b)openSheet(b.dataset.id)});
 $('#resCards').addEventListener('keydown',e=>{const b=e.target.closest('.cc');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet(b.dataset.id)}});
 
@@ -829,18 +844,20 @@ function openSheet(id){
  <h3 style="font-size:18px;margin-top:18px">人工确认</h3>
  <p class="tiny">AI 依据 · 内容：${esc(r.e.c[1])}；场景：${esc(r.e.s[1])}；受众：${esc(r.e.a[1])}</p>
  <div class="kv"><span>内容质量（AI ${r.e.c[0]}）</span><output id="o_mc">${v('c')}</output></div><input type="range" id="mc" min="0" max="35" step="1" value="${v('c')}">
- <div class="kv"><span>场景匹配（AI ${r.e.s[0]}）</span><output id="o_ms">${v('s')}</output></div><input type="range" id="ms" min="0" max="20" step="1" value="${v('s')}">
+ <div class="kv"><span>场景匹配（${r.e.s[2]?'AI 判断不了，需看视频':'AI '+r.e.s[0]}）</span><output id="o_ms">${m.s!=null?m.s:'未填'}</output></div><input type="range" id="ms" min="0" max="20" step="1" value="${m.s!=null?m.s:10}">
  <div class="kv"><span>受众匹配（AI ${r.e.a[0]}）</span><output id="o_ma">${v('a')}</output></div><input type="range" id="ma" min="0" max="20" step="1" value="${v('a')}">
  <label class="fld"><span>评论区质量</span><select id="mq">${['','真实','一般','可疑','刷量'].map(x=>`<option ${m.q===x?'selected':''} value="${x}">${x||'未查看'}</option>`).join('')}</select></label>
  <label class="fld"><span>备注（写“竞品”会触发 V8 淘汰）</span><textarea id="mn">${esc(m.note||'')}</textarea></label>
- <div class="row"><button class="btn" id="mSave">保存确认</button><button class="btn ghost" id="mNext">确认并看下一位</button><button class="btn grey" id="mReset">撤销确认</button></div><p class="tiny" id="mLeft"></p>`;
+ <div class="row"><button class="btn" id="mSave">保存确认</button><button class="btn ghost" id="mNext">确认并看下一位</button><button class="btn grey" id="mReset">撤销确认</button></div><p class="tiny" id="mGate" style="color:var(--orange)"></p><p class="tiny" id="mLeft"></p>`;
  bg.classList.add('on');$('#shX').focus();
  $('#shX').addEventListener('click',closeSheet);
- const live=()=>{['mc','ms','ma'].forEach(k=>$('#o_'+k).textContent=$('#'+k).value);const raw={c:+$('#mc').value,s:+$('#ms').value,a:+$('#ma').value};const t=Math.round((scale(raw.c,35,cfg.wc)+r.sc.d+scale(raw.s,20,cfg.ws)+scale(raw.a,20,cfg.wa))*10)/10;$('#shTotal').textContent=t;const vv=[];if(['刷量','可疑'].includes($('#mq').value))vv.push('V2');if($('#mn').value.includes('竞品'))vv.push('V8');$('#shTier').textContent=tierOf(t,vv)};
+ let sT=m.s!=null;$('#ms').addEventListener('input',()=>{sT=true});
+ const gate=()=>{const ok=sT&&$('#mq').value!=='';['mSave','mNext'].forEach(k=>$('#'+k).disabled=!ok);$('#mGate').textContent=ok?'':'至少看完视频、拖动场景分并选择评论区质量，才能保存为人工确认。'};
+ const live=()=>{gate();['mc','ma'].forEach(k=>$('#o_'+k).textContent=$('#'+k).value);$('#o_ms').textContent=sT?$('#ms').value:'未填';if(!sT){$('#shTotal').textContent='—';$('#shTier').textContent='场景未填';return}const raw={c:+$('#mc').value,s:+$('#ms').value,a:+$('#ma').value};const t=Math.round((scale(raw.c,35,cfg.wc)+r.sc.d+scale(raw.s,20,cfg.ws)+scale(raw.a,20,cfg.wa))*10)/10;$('#shTotal').textContent=t;const vv=[];if(['刷量','可疑'].includes($('#mq').value))vv.push('V2');if($('#mn').value.includes('竞品'))vv.push('V8');$('#shTier').textContent=tierOf(t,vv)};
  ['mc','ms','ma','mq','mn'].forEach(k=>$('#'+k).addEventListener('input',live));
  const save=()=>{manual[id]={c:+$('#mc').value,s:+$('#ms').value,a:+$('#ma').value,q:$('#mq').value,note:$('#mn').value};saveManual();runRes()};
- const queue=()=>S.res.filter(x=>x.tier==='待确认'&&x.id!==id).sort((a,b)=>b.est-a.est);
- $('#mLeft').textContent=`待确认还有 ${queue().length} 位`;
+ const queue=()=>S.res.filter(x=>x.tier==='待确认'&&x.id!==id).sort((a,b)=>(b.estC??b.est)-(a.estC??a.est));
+ $('#mLeft').textContent=`待确认还有 ${queue().length} 位`;live();
  $('#mSave').addEventListener('click',()=>{save();closeSheet()});
  $('#mNext').addEventListener('click',()=>{const q=queue();save();if(q[0])openSheet(q[0].id);else closeSheet()});
  $('#mReset').addEventListener('click',()=>{manual[id]={};saveManual();runRes();closeSheet()});
@@ -873,16 +890,19 @@ $('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 /* ---------- rules controls ---------- */
 const RULES=['maxFans','minViews','vetoViews','liveSess','pendDays','maxDays','quota'],WTS=['wc','wd','ws','wa','pri','ok','slots'];
 const showV=k=>k==='maxFans'?(cfg[k]?wan(cfg[k]):'不限'):cfg[k];
-function syncCtl(){[...RULES,...WTS].forEach(k=>{$('#'+k).value=cfg[k];$('#o_'+k).textContent=showV(k)});$('#brands').value=cfg.brands;const s=wsum();$('#wsum').innerHTML=s===100?'<span class="ok">权重合计 100</span>':`<span class="bad">权重合计 ${s}</span>，总分已按比例折算到 100`}
+function syncCtl(){[...RULES,...WTS].forEach(k=>{$('#'+k).value=cfg[k];$('#o_'+k).textContent=showV(k)});$('#brands').value=cfg.brands;$('#calOn').checked=!!cfg.cal;const s=wsum();$('#wsum').innerHTML=s===100?'<span class="ok">权重合计 100</span>':`<span class="bad">权重合计 ${s}</span>，总分已按比例折算到 100`}
 RULES.forEach(k=>$('#'+k).addEventListener('input',e=>{cfg[k]=+e.target.value;$('#o_'+k).textContent=showV(k);saveCfg();runAll()}));
-WTS.forEach(k=>$('#'+k).addEventListener('input',e=>{cfg[k]=+e.target.value;syncCtl();saveCfg();runRes()}));
+WTS.forEach(k=>$('#'+k).addEventListener('input',e=>{cfg[k]=+e.target.value;if(k==='pri'&&cfg.pri<=cfg.ok)cfg.ok=Math.max(40,cfg.pri-1);if(k==='ok'&&cfg.ok>=cfg.pri)cfg.pri=Math.min(95,cfg.ok+1);if(cfg.pri<=cfg.ok)cfg.ok=cfg.pri-1;syncCtl();saveCfg();runRes()}));
 $('#brands').addEventListener('input',e=>{cfg.brands=e.target.value;saveCfg();runAll()});
+$('#calOn').addEventListener('change',e=>{cfg.cal=e.target.checked;saveCfg();runRes()});
 $('#resetRules').addEventListener('click',()=>{cfg={...DEF};saveCfg();syncCtl();runAll()});
 
 /* ---------- M4 outreach ---------- */
-const PDEF={id:'p1',brand:'VTOPMART',cn:'双层可抽拉置物架',en:'2-Tier Pull-Out Under Sink Organizer',es:'Organizador de 2 niveles extraíble para debajo del fregadero',sen:'organizer',ses:'organizador',p1:19.99,p2:39.99,link:'',proof_en:"One of our creators' videos with this organizer reached over 8M views, so it really resonates with viewers.",proof_es:'Un video con este organizador superó los 8 millones de vistas, así que al público le encanta.',ba_en:'open the messy cabinet, then cut to the organized one (before/after)',ba_es:'abre el gabinete desordenado y luego muestra cómo queda ordenado (antes y después)',demo_en:'Pull the drawers out slowly so people see how smoothly they slide',demo_es:'Desliza los cajones despacio para que se vea lo fácil que se abren',best_en:'our best video simply showed the messy cabinet, then the pull-out drawers in action, and it went viral',best_es:'nuestro mejor video solo mostró el gabinete desordenado y luego los cajones extraíbles en acción, y se hizo viral'};
+const PDEF={id:'p1',brand:'VTOPMART',cn:'双层可抽拉置物架',en:'2-Tier Pull-Out Under Sink Organizer',es:'Organizador de 2 niveles extraíble para debajo del fregadero',sen:'organizer',ses:'organizador',p1:19.99,p2:39.99,link:'',proof_en:"One of our creators' videos with this organizer reached over 8M views, so it really resonates with viewers.",proof_es:'Un video con este organizador superó los 8 millones de vistas, así que al público le encanta.',ba_en:'open the messy cabinet, then cut to the organized one (before/after)',ba_es:'abre el gabinete desordenado y luego muestra cómo queda ordenado (antes y después)',demo_en:'Pull the drawers out slowly so people see how smoothly they slide',demo_es:'Desliza los cajones despacio para que se vea lo fácil que se abren',best_en:'our best video simply showed the messy cabinet, then the pull-out drawers in action, and it went viral',best_es:'nuestro mejor video solo mostró el gabinete desordenado y luego los cajones extraíbles en acción, y se hizo viral',scene_cn:'水槽下柜子',scene_en:'under the sink',scene_es:'debajo del fregadero'};
 let products=store.get('tca-products',null)||[PDEF];
-products.forEach(x=>{if(x.id==='p1')for(const k of['demo_en','demo_es','best_en','best_es'])if(/basket|canasta/i.test(x[k]||''))x[k]=PDEF[k]});let pid=store.get('tca-pid',products[0].id);
+products.forEach(x=>{if(x.id==='p1'){for(const k of['demo_en','demo_es','best_en','best_es'])if(/basket|canasta/i.test(x[k]||''))x[k]=PDEF[k];for(const k of['scene_cn','scene_en','scene_es'])if(x[k]==null)x[k]=PDEF[k]}});
+const prodFor=id=>products.find(x=>x.id===track[id]?.pid)||P();
+const prodMiss=(pr,L)=>[!pr[L]&&(L==='es'?'西语名':'英文名'),!pr.p1&&'单件价格',!pr['scene_'+L]&&(L==='es'?'西语拍摄场景':'英文拍摄场景')].filter(Boolean);let pid=store.get('tca-pid',products[0].id);
 const P=()=>products.find(x=>x.id===pid)||products[0];
 const saveProd=()=>{store.set('tca-products',products);store.set('tca-pid',pid)};
 const priceTxt=L=>{const p=P();const a=p.p1?`${L==='es'?'1 unidad':'1 pack'} $${p.p1}`:'';const b=p.p2?`${L==='es'?'2 unidades':'2 pack'} $${p.p2}`:'';return[a,b].filter(Boolean).join(' / ')||'—'};
@@ -894,6 +914,8 @@ es:{1:"¡Hola {name}! {hook}.\n\nTrabajo con {brand} en nuestro {product}. {angl
 2:"¡Hola {name}! ¿Te llegó bien el {product}{order}? 📦\n\nAlgunas ideas que funcionaron muy bien con otros creadores:\n1. En los primeros 3 segundos: {ba}\n2. {demo}\n3. Al final, invita a tocar el carrito naranja\n\n{focus}.\n\nSin presión. ¿Cuándo crees que podrías publicarlo? ¡Me encantaría apoyarlo cuando esté en línea!",
 3:"¡Hola {name}! Espero que estés teniendo una gran semana 💛 Quería saber qué tal te funciona el {short}{order}.\n\nComo referencia: {best}. Si te ayuda, con gusto te comparto un guion corto o puntos clave.\n\nUn recordatorio amistoso: en TikTok Shop las muestras gratis van ligadas a publicar un video, así que publicar también mantiene en buen nivel tu tasa de cumplimiento de muestras.\n\n¿Sería posible publicarlo antes del {deadline}? Si necesitas un poco más de tiempo, no hay problema, ¡solo avísame!",
 4:"¡Hola {name}! Muchísimas gracias por publicar, el video quedó increíble 🙌\n\n¿Nos podrías compartir el Spark Code (código de autorización de anuncios)? Nos encantaría impulsarlo con anuncios para que llegue a más personas, y eso también ayuda a tus comisiones.\n\nEn la app de TikTok: abre el video → ··· → Configuración de anuncios → activa la autorización → genera el código (365 días si es posible).\n\n¡Gracias de nuevo!"}};
+const T3B={en:"Hi {name}, following up again on the {short}{order}. We had planned for the video by {prev}, and it's now {over} days past that date.\n\nCould you let me know by {deadline} whether you're still able to post? If we don't hear back by then, we'll need to close this collaboration on our side, and an unposted sample may count against your sample fulfillment rate on TikTok Shop.\n\nThanks for understanding, I'd still love to make this work!",es:"¡Hola {name}! Te escribo de nuevo sobre el {short}{order}. Habíamos quedado en tener el video antes del {prev}, y ya pasaron {over} días de esa fecha.\n\n¿Me puedes confirmar antes del {deadline} si todavía puedes publicarlo? Si no tenemos respuesta para entonces, tendremos que cerrar esta colaboración, y una muestra sin publicar puede afectar tu tasa de cumplimiento de muestras en TikTok Shop.\n\n¡Gracias por entender, me encantaría que funcione!"};
+const fmtD=(L,d)=>d?(L==='en'?d.toLocaleDateString('en-US',{month:'long',day:'numeric'}):`${d.getDate()}/${d.getMonth()+1}`):'—';
 const ORD={en:' (sample order #{o})',es:' (pedido de muestra #{o})'};
 const GEN={en:{hook:'I came across your videos and love how real and practical your home content is',angle:'An under-sink before/after would fit naturally with what your followers already enjoy',focus:'Start with the cabinet exactly as it is now, then show it organized with both drawers'},es:{hook:'Vi tus videos y me encanta lo real y práctico que es tu contenido del hogar',angle:'Un antes y después debajo del fregadero encaja muy bien con lo que ya disfrutan tus seguidores',focus:'Empieza mostrando el gabinete tal como está, luego cómo queda ordenado con los dos cajones'}};
 const TIMING={1:'发送时机：复筛确认后',2:'发送时机：签收当天或次日',3:'发送时机：到货后超过约定日期仍未发布',4:'发送时机：发布后 1–2 天内'};
@@ -914,34 +936,44 @@ function loadPerson(){
  $('#oHook').value=p?.['hook_'+L]||g.hook;$('#oAngle').value=p?.['angle_'+L]||g.angle;$('#oFocus').value=p?.['brief_focus_'+L]||g.focus;
  $('#oOrder').value=track[id]?.order||'';
  $('#oType').value=track[id]?.v||(p?(/video|vídeo|views|vistas/i.test($('#oHook').value)?'点名具体视频':'夸风格 / 人设'):'通用开头');
- $('#oConcern').textContent=p?.concern?'注意：'+p.concern:(id&&!p?'这位达人没有预写素材，以上为通用文案：先看他的视频，把开头改成点名他自己的内容。':'');
+ $('#oConcern').dataset.base=p?.concern?'注意：'+p.concern:'';$('#oConcern').textContent=p?.concern?'注意：'+p.concern:(id&&!p?'这位达人没有预写素材，以上为通用文案：先看他的视频，把开头改成点名他自己的内容。':'');
  renderMsg();
 }
-function deadline(L,id){let d=parseD(track[id]?.due)||addD(TODAY,7);if(d<addD(TODAY,3))d=addD(TODAY,3);return L==='en'?d.toLocaleDateString('en-US',{month:'long',day:'numeric'}):`${d.getDate()}/${d.getMonth()+1}`}
+const newDue=id=>{let d=parseD(track[id]?.due)||addD(TODAY,7);if(d<addD(TODAY,3))d=addD(TODAY,3);return d};
+function deadline(L,id){let d=newDue(id);return L==='en'?d.toLocaleDateString('en-US',{month:'long',day:'numeric'}):`${d.getDate()}/${d.getMonth()+1}`}
 function renderMsg(){
  const id=$('#oCreator').value,r=findR(id);
  if(!r){$('#oOut').textContent='在复筛里人工确认达人后，这里会生成话术草稿。';$('#oChecks').innerHTML='';$('#oTiming').textContent='';return}
  const L=$('#oLang').value,strip=s=>s.trim().replace(/[.。!！]+$/,''),o=$('#oOrder').value.trim();
- const pr=P(),f=k=>pr[k+'_'+L]||PDEF[k+'_'+L];
- const t=T[L][oStage].replace('{name}',shortName(r)).replace('{hook}',strip($('#oHook').value)).replace('{angle}',strip($('#oAngle').value)).replace('{focus}',strip($('#oFocus').value)).replace(/\{product\}/g,pr[L]).replace('{brand}',pr.brand).replace('{short}',pr['s'+L]||pr[L]).replace('{proof}',pr['proof_'+L]||'').replace('{ba}',f('ba')).replace('{demo}',f('demo')).replace('{best}',f('best')).replace('{deadline}',deadline(L,id)).replace('{order}',o?ORD[L].replace('{o}',o):'').replace(/ \n/g,'\n');
+ const pr=prodFor(id),f=k=>pr[k+'_'+L]||PDEF[k+'_'+L];const miss=prodMiss(pr,L);
+ if(miss.length){$('#oOut').textContent=`产品“${pr.cn||pr.en||'未命名'}”还没填完整：缺${miss.join('、')}。\n去“产品设置”补齐后再生成话术。`;$('#oChecks').innerHTML='';S.msgBad=true;return}
+ const tk=track[id],nN=(tk?.nudges||[]).length||(tk?.nudge?1:0);
+ const tpl=oStage==='3'&&nN>=1?T3B[L]:T[L][oStage];
+ const t=tpl.replace('{name}',shortName(r)).replace('{hook}',strip($('#oHook').value)).replace('{angle}',strip($('#oAngle').value)).replace('{focus}',strip($('#oFocus').value)).replace(/\{product\}/g,pr[L]).replace('{brand}',pr.brand).replace('{short}',pr['s'+L]||pr[L]).replace('{proof}',pr['proof_'+L]||'').replace('{ba}',f('ba')).replace('{demo}',f('demo')).replace('{best}',f('best')).replace('{deadline}',deadline(L,id)).replace('{order}',o?ORD[L].replace('{o}',o):'').replace('{prev}',fmtD(L,parseD(tk?.due))).replace('{over}',tk?.due?Math.max(0,dayDiff(parseD(tk.due),TODAY)):'a few').replace(/ \n/g,'\n');
+ $('#oConcern').textContent=oStage==='3'&&nN>=2?`已经催过 ${nN} 次（最近 ${md(tk.nudges?.at(-1)||tk.nudge)}）：建议人工处理，例如联系达人的经纪人或邮箱，或直接停止合作。`:oStage==='3'&&nN===1?`第 2 次催拍：语气更直接，并说明超期后果（上次 ${md(tk.nudges?.[0]||tk.nudge)}）。`:$('#oConcern').dataset.base||'';
  $('#oOut').textContent=t;$('#oTiming').textContent=TIMING[oStage];checkMsg(t);
 }
 function checkMsg(t){
  const noOrd=(oStage==='2'||oStage==='3')&&!$('#oOrder').value.trim();
- const c=[...(noOrd?[[null,'⚠ 未填样品订单号：先在左侧填上，方便达人核对包裹']]:[]),[!/slot fee|坑位|tarifa de espacio/i.test(t),'没有提坑位费'],[!/guarantee|garantiz|保证/i.test(t),'没有承诺销量'],[oStage!=='1'||/10%/.test(t),'佣金口径为 10%'],[!/(1[1-9]|[2-9]\d)\s?%/.test(t),'没有承诺高于 10% 的定向佣金']];
+ const c=[...(noOrd?[[null,'⚠ 未填样品订单号：先在左侧填上，方便达人核对包裹']]:[]),[!/slot fee|flat fee|upfront fee|posting fee|placement fee|fixed fee|pay (you )?a fee|tarifa (de espacio|fija)|pago (fijo|por publicaci[oó]n|por adelantado)|cuota fija|坑位|保底|一口价/i.test(t),'没有提坑位费 / 固定费用'],[!/guarantee|guaranteed|promise (you )?(sales|orders)|garantiz|asegur(amos|o) (ventas|pedidos)|保证|保底销量/i.test(t),'没有承诺销量'],[oStage!=='1'||/10%/.test(t),'佣金口径为 10%'],[!/(1[1-9]|[2-9]\d)\s?%/.test(t),'没有承诺高于 10% 的定向佣金']];
+ S.msgBad=c.some(x=>x[0]===false);
  $('#oChecks').innerHTML=c.map(([ok,l])=>ok===null?`<li style="color:var(--orange)">${l}</li>`:`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${l}</li>`).join('');
 }
 const setStage=s=>{oStage=String(s);$$('#oStage button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===oStage));renderMsg()};
-$('#oCreator').addEventListener('change',loadPerson);
+const nextStage=id=>{const t=track[id];if(!t)return 1;if(t.st==='已发布')return 4;if(t.st==='已到货'){const due=parseD(t.due);return(due&&TODAY>due)||t.rem?3:2}if(t.st==='已回复'||t.st==='已寄样')return 2;return 1};
+$('#oCreator').addEventListener('change',()=>{loadPerson();setStage(nextStage($('#oCreator').value))});
 $('#oLang').addEventListener('change',()=>{const id=$('#oCreator').value;if(id){langPref[id]=$('#oLang').value;saveLang()}loadPerson()});
 ['oHook','oAngle','oFocus'].forEach(k=>$('#'+k).addEventListener('input',renderMsg));
 $('#oOrder').addEventListener('input',()=>{const id=$('#oCreator').value;if(track[id]){track[id].order=$('#oOrder').value.trim();saveTrack();renderToday()}renderMsg()});
 $('#oStage').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStage(b.dataset.s)});
-$('#oCopy').addEventListener('click',e=>copyText(e.currentTarget,$('#oOut').textContent));
+const gateBad=b=>{if(!S.msgBad){delete b.dataset.c;return true}if(b.dataset.c){delete b.dataset.c;return true}b.dataset.c=1;const o=b.textContent;b.textContent='检查未通过，再点一次确认';setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent=o}},3000);return false};
+$('#oCopy').addEventListener('click',e=>{const b=e.currentTarget;if(!gateBad(b))return;b.textContent='复制';copyText(b,$('#oOut').textContent)});
 $('#oSent').addEventListener('click',e=>{
+ if(!gateBad(e.currentTarget))return;e.currentTarget.textContent='记为已发送';
  const id=$('#oCreator').value,r=findR(id);if(!r)return;const t=track[id]||(track[id]={name:shortName(r),st:'已建联',d:{}});const today=iso(TODAY);
  if(oStage==='1'){if(!t.d['已建联'])t.d['已建联']=today;else t.fu=today;t.v=$('#oType').value;t.lang=$('#oLang').value}
- if(oStage==='2')t.rem=today;if(oStage==='3')t.nudge=today;if(oStage==='4')t.spark=today;
+ if(oStage==='1'&&!t.pid)t.pid=P().id;
+ if(oStage==='2')t.rem=today;if(oStage==='3'){t.nudges=[...(t.nudges||(t.nudge?[t.nudge]:[])),today];t.nudge=today;t.due=iso(newDue(id))}if(oStage==='4')t.spark=today;
  if($('#oOrder').value.trim())t.order=$('#oOrder').value.trim();
  delete t.demo;saveTrack();renderToday();fillOutreach();const b=e.currentTarget;b.textContent='已记录';setTimeout(()=>b.textContent='记为已发送',1500);
 });
@@ -955,30 +987,32 @@ $('#aiPolish').addEventListener('click',async e=>{
 });
 
 /* ---------- M5 brief ---------- */
-const OPEN={'警告字幕型':{en:'🛑 STOP STORING THINGS UNDER YOUR SINK LIKE THIS',es:'🛑 DEJA DE GUARDAR LAS COSAS ASÍ DEBAJO DEL FREGADERO',den:'Open on the messy cabinet with a warning caption on screen',des:'Abre con el gabinete desordenado y un texto de advertencia en pantalla'},'痛点 / 脏乱展示型':{en:'This is what was under my sink… 😳',es:'¡Miren cómo tenía debajo del fregadero! 😳',den:'Show the messy, cluttered cabinet from the very first second',des:'Muestra el gabinete desordenado desde el primer segundo'},'文字悬念型':{en:'I turned this cabinet into…',es:'Convertí este gabinete en…',den:'Start with a caption that only tells half the story',des:'Empieza con un texto que deje intriga'},'动作冲击型 + 先拍乱':{en:'BEFORE ❌ → AFTER ✅',es:'ANTES ❌ → DESPUÉS ✅',den:'Quick before → after cut in the first seconds',des:'Corte rápido de antes → después en los primeros segundos'}};
+const OPENF=pr=>({'警告字幕型':{en:`🛑 STOP STORING THINGS ${(pr.scene_en||'here').toUpperCase()} LIKE THIS`,es:`🛑 DEJA DE GUARDAR LAS COSAS ASÍ ${(pr.scene_es||'aquí').toUpperCase()}`,den:'Open on the messy cabinet with a warning caption on screen',des:'Abre con el gabinete desordenado y un texto de advertencia en pantalla'},'痛点 / 脏乱展示型':{en:`This is what was ${pr.scene_en||'here'}… 😳`,es:`¡Miren cómo tenía ${pr.scene_es||'aquí'}! 😳`,den:'Show the messy, cluttered cabinet from the very first second',des:'Muestra el gabinete desordenado desde el primer segundo'},'文字悬念型':{en:'I turned this cabinet into…',es:'Convertí este gabinete en…',den:'Start with a caption that only tells half the story',des:'Empieza con un texto que deje intriga'},'动作冲击型 + 先拍乱':{en:'BEFORE ❌ → AFTER ✅',es:'ANTES ❌ → DESPUÉS ✅',den:'Quick before → after cut in the first seconds',des:'Corte rápido de antes → después en los primeros segundos'}});
+const OPEN=new Proxy({},{get:(_,k)=>OPENF(prodFor($('#bCreator')?.value))[k],ownKeys:()=>Object.keys(OPENF(PDEF)),getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})});
 let bMode='in';
 $('#bDue').value=iso(addD(TODAY,14));
 function fillBrief(){const l=oList(),sel=$('#bCreator'),cur=sel.value;sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(shortName(r))}</option>`).join(''):'<option value="">（先在复筛里人工确认达人）</option>';if(l.some(r=>r.id===cur))sel.value=cur;loadBrief()}
 const bP=()=>S.ds==='sample'?SAMPLE.brief[$('#bCreator').value]:null;
 const bLang=()=>{const id=$('#bCreator').value;const p=bP();return p?p.lang[0]:langOf(id)};
-function loadBrief(){const p=bP(),id=$('#bCreator').value;$('#bDue').value=track[id]?.due||iso(addD(TODAY,14));if(p){const o=Object.keys(OPEN).find(k=>p.opening.startsWith(k.split(' ')[0]))||'痛点 / 脏乱展示型';$('#bOpen').value=o;$('#bText').value=p.on_screen_en||p.on_screen_es}else $('#bText').value=OPEN[$('#bOpen').value][bLang()];renderBrief()}
+function loadBrief(){const p=bP(),id=$('#bCreator').value;const tk=track[id];$('#bDue').value=tk?.due?iso(parseD(tk.due)<TODAY&&tk.st!=='已发布'?newDue(id):parseD(tk.due)):iso(addD(TODAY,14));$('#bDue').dataset.note=tk?.due&&parseD(tk.due)<TODAY&&tk.st!=='已发布'?`原约定 ${md(tk.due)} 已过，按新的截止日期 ${md(iso(newDue(id)))}；发出催拍话术后会写回看板`:'';if(p){const o=Object.keys(OPEN).find(k=>p.opening.startsWith(k.split(' ')[0]))||'痛点 / 脏乱展示型';$('#bOpen').value=o;$('#bText').value=p.on_screen_en||p.on_screen_es}else $('#bText').value=OPEN[$('#bOpen').value][bLang()];renderBrief()}
 function renderBrief(){
  const id=$('#bCreator').value,r=findR(id);if(!r){$('#bOut').textContent='在复筛里人工确认达人后，这里会生成拍摄 Brief。';return}
  const tk=track[id];if(tk&&(tk.st==='已发布'||tk.st==='已停止')){$('#bOut').textContent=tk.st==='已发布'?`${tk.name} 已于 ${md(tk.d['已发布'])}发布，不再需要拍摄 Brief。\n去“数据复盘”看这条视频的表现。`:`${tk.name} 已停止合作。`;$('#bHint').textContent='';return}
  const p=bP()||{},L=bLang(),es=L==='es',op=OPEN[$('#bOpen').value];
- const g=k=>p[k+'_'+L]||({hook:es?'Miren cómo estaba debajo de mi fregadero... y miren cómo quedó.':'Look at what was under my sink… and look at it now.',pain:es?'Aquí se me junta todo y nunca encuentro nada.':'Every time I need one bottle, I have to pull everything out.',cta:es?'Lo encuentran en el carrito naranja.':"It's in the orange cart if your cabinet looks like mine did."})[k];
+ const PR=prodFor(id),miss=prodMiss(PR,L);if(miss.length){$('#bOut').textContent=`产品“${PR.cn||PR.en||'未命名'}”还没填完整：缺${miss.join('、')}。\n去“产品设置”补齐后再生成 Brief。`;$('#bHint').textContent='';return}
+ const g=k=>p[k+'_'+L]||({hook:es?`Miren cómo estaba ${PR.scene_es}... y miren cómo quedó.`:`Look at what was ${PR.scene_en}… and look at it now.`,pain:es?'Aquí se me junta todo y nunca encuentro nada.':'Every time I need one bottle, I have to pull everything out.',cta:es?'Lo encuentran en el carrito naranja.':"It's in the orange cart if your cabinet looks like mine did."})[k];
  const due=parseD($('#bDue').value),link=$('#bLink').value.trim();
  let lines;
  if(bMode==='out'){
   const dueS=due?(es?`${due.getDate()}/${due.getMonth()+1}/${due.getFullYear()}`:due.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})):'';
-  const pr=P();lines=es?[`¡Hola ${shortName(r)}! Aquí tienes una guía rápida para tu video con ${pr.brand} 🙌`,'',`Producto: ${pr.es}`,`Precio: ${priceTxt('es')}`,`Enlace del producto: ${link||pr.link||'(te lo envío aparte)'}`,`Publicar antes del: ${dueS}`,'','Idea del video (25–35 segundos)',`1) 0–3 s: ${op.des}. Texto en pantalla: "${$('#bText').value}"`,`   Di: "${g('hook')}"`,`2) 3–8 s: muestra el problema. Di: "${g('pain')}"`,`3) 8–20 s: muestra el producto en uso. ${pr.demo_es||PDEF.demo_es} (2 segundos o más)`,'4) 20–28 s: muestra el resultado junto al "antes"',`5) 28–35 s: di "${g('cta')}" y señala el carrito naranja`,'',p.caption_es?`Texto sugerido para la publicación: ${p.caption_es}`:'','Imprescindible','• Vincula este producto en el video (TikTok Shop)','• Activa la etiqueta de contenido comercial / colaboración pagada','• Evita frases como "garantizado" o "el mejor"','• Graba en tu cocina o baño real, con buena luz','','Después de publicar','Envíanos el Spark Code (código de autorización de anuncios) para impulsar tu video. ¡Gracias!']
+  const pr=PR;lines=es?[`¡Hola ${shortName(r)}! Aquí tienes una guía rápida para tu video con ${pr.brand} 🙌`,'',`Producto: ${pr.es}`,`Precio: ${priceTxt('es')}`,`Enlace del producto: ${link||pr.link||'(te lo envío aparte)'}`,`Publicar antes del: ${dueS}`,'','Idea del video (25–35 segundos)',`1) 0–3 s: ${op.des}. Texto en pantalla: "${$('#bText').value}"`,`   Di: "${g('hook')}"`,`2) 3–8 s: muestra el problema. Di: "${g('pain')}"`,`3) 8–20 s: muestra el producto en uso. ${pr.demo_es||PDEF.demo_es} (2 segundos o más)`,'4) 20–28 s: muestra el resultado junto al "antes"',`5) 28–35 s: di "${g('cta')}" y señala el carrito naranja`,'',p.caption_es?`Texto sugerido para la publicación: ${p.caption_es}`:'','Imprescindible','• Vincula este producto en el video (TikTok Shop)','• Activa la etiqueta de contenido comercial / colaboración pagada','• Evita frases como "garantizado" o "el mejor"','• Graba en tu cocina o baño real, con buena luz','','Después de publicar','Envíanos el Spark Code (código de autorización de anuncios) para impulsar tu video. ¡Gracias!']
   :[`Hi ${shortName(r)}! Here's a quick brief for your ${pr.brand} video 🙌`,'',`Product: ${pr.en}`,`Price: ${priceTxt('en')}`,`Product link: ${link||pr.link||'(I\'ll send it separately)'}`,`Please post by: ${dueS}`,'','Video idea (25–35 seconds)',`1) 0–3s: ${op.den}. On-screen text: "${$('#bText').value}"`,`   Say: "${g('hook')}"`,`2) 3–8s: show the problem. Say: "${g('pain')}"`,`3) 8–20s: show the product in use. ${pr.demo_en||PDEF.demo_en} (2+ seconds)`,'4) 20–28s: show the result next to the "before"',`5) 28–35s: say "${g('cta')}" and point to the orange cart`,'','Must-haves','• Link this product in the video (TikTok Shop)','• Turn on the commercial content / paid partnership label','• Avoid claims like "guaranteed" or "the best"','• Film in your real kitchen or bathroom cabinet with good lighting','','After posting','Please send us the Spark Code (ad authorization code) so we can boost your video. Thank you!'];
-  $('#bHint').textContent=`达人版：全${es?'西语':'英语'}，可直接复制发送${link?'':'；记得先填商品链接'}`;
+  $('#bHint').textContent=`达人版：全${es?'西语':'英语'}，可直接复制发送${link||pr.link?'':'；记得先填商品链接'}`+($('#bDue').dataset.note?'。'+$('#bDue').dataset.note:'');
  }else{
-  lines=[`产品：${P().cn||P().en}（${P().brand}）`,`达人：${shortName(r)}　语言：${es?'西班牙语':'英语'}　时长：25–35 秒　截止：${md($('#bDue').value)}`,p.style?`风格：${p.style}`:'',p.scene?`拍摄场景：${p.scene}`:'拍摄场景：自家厨房或浴室水槽下柜子','',
-  `① 钩子 0–3 秒｜${$('#bOpen').value}`,`   第一秒字幕：${$('#bText').value}`,`   口播：${g('hook')}`,'',`② 痛点 3–8 秒`,`   口播：${g('pain')}`,'',`③ 使用 8–20 秒`,`   ${P().id==='p1'?'把东西放进两层抽屉，慢慢拉出下层（≥ 2 秒），让人看清一拉就出来':'演示产品怎么用（≥ 2 秒）：'+(P().demo_en||'')}`,'',`④ 效果 20–28 秒`,'   整理后的柜子全景，和开头的乱形成对比','',`⑤ 行动 28–35 秒`,`   口播：${g('cta')}`,'',
+  lines=[`产品：${PR.cn||PR.en}（${PR.brand}）`,`达人：${shortName(r)}　语言：${es?'西班牙语':'英语'}　时长：25–35 秒　截止：${md($('#bDue').value)}`,p.style?`风格：${p.style}`:'',p.scene?`拍摄场景：${p.scene}`:`拍摄场景：自家${PR.scene_cn||'真实使用场景'}`,'',
+  `① 钩子 0–3 秒｜${$('#bOpen').value}`,`   第一秒字幕：${$('#bText').value}`,`   口播：${g('hook')}`,'',`② 痛点 3–8 秒`,`   口播：${g('pain')}`,'',`③ 使用 8–20 秒`,`   ${PR.id==='p1'?'把东西放进两层抽屉，慢慢拉出下层（≥ 2 秒），让人看清一拉就出来':'演示产品怎么用（≥ 2 秒）：'+(PR.demo_en||'')}`,'',`④ 效果 20–28 秒`,'   整理后的柜子全景，和开头的乱形成对比','',`⑤ 行动 28–35 秒`,`   口播：${g('cta')}`,'',
   '必须做到：挂本产品链接；开启商业内容披露；不说“保证”“最好”等夸大表述；发布后索要 Spark Code',p.caption_es?`西语搜索型文案：${p.caption_es}`:'',...(p.adjust?['','针对这位达人：',...p.adjust.map(x=>'· '+x)]:[])];
-  $('#bHint').textContent='内部版：中文说明 + 口播原文，给自己和团队看';
+  $('#bHint').textContent='内部版：中文说明 + 口播原文，给自己和团队看'+($('#bDue').dataset.note?'。'+$('#bDue').dataset.note:'');
  }
  $('#bOut').textContent=lines.filter((x,i,a)=>x!==''||(a[i-1]!==''&&i>0)).join('\n');
 }
@@ -990,7 +1024,11 @@ $('#bMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#bCopy').addEventListener('click',e=>copyText(e.currentTarget,$('#bOut').textContent));
 const QS=[['Q1','前 3 秒出现乱 → 整齐的对比',0],['Q2','至少一次清楚的抽屉拉出镜头（≥ 2 秒）',0],['Q3','真实厨房或浴室柜',1],['Q4','产品清晰可见 ≥ 10 秒',0],['Q5','口播或字幕引导点击购物车',0],['Q6','视频已挂本产品链接',1],['Q7','已开商业内容披露，无夸大表述',1],['Q8','光线清楚，整理后画面不杂乱',0]];
 $('#qList').innerHTML=QS.map(([k,t,m])=>`<label class="q"><input type="checkbox" data-k="${k}" data-m="${m}"><span><b>${k}</b> ${t}${m?'<em>必过</em>':''}</span></label>`).join('');
-function verdict(){const b=$$('#qList input');const must=b.filter(x=>x.dataset.m==='1'),oth=b.filter(x=>x.dataset.m==='0');const n=oth.filter(x=>x.checked).length,mc=must.filter(x=>x.checked).length;const v=$('#qVerdict');if(!mc&&!n){v.style.background='var(--alt)';v.style.color='var(--mute)';v.textContent='收到视频后逐项勾选';return}const ok=mc===3&&n>=4;v.style.background=ok?'light-dark(#e9f7ef,#0f2a1b)':'light-dark(#fff1f0,#2d0d0d)';v.style.color=ok?'var(--green)':'var(--red)';v.textContent=ok?`合格交付：必过 3/3，其余 ${n}/5，计入履约率`:`暂不合格：必过 ${mc}/3，其余 ${n}/5（需必过全过、其余 ≥ 4）`}
+function verdict(){const b=$$('#qList input');const must=b.filter(x=>x.dataset.m==='1'),oth=b.filter(x=>x.dataset.m==='0');const n=oth.filter(x=>x.checked).length,mc=must.filter(x=>x.checked).length;const v=$('#qVerdict');if(!mc&&!n){v.style.background='var(--alt)';v.style.color='var(--mute)';v.textContent='收到视频后逐项勾选';return}const ok=mc===3&&n>=4;v.style.background=ok?'light-dark(#e9f7ef,#0f2a1b)':'light-dark(#fff1f0,#2d0d0d)';v.style.color=ok?'var(--green)':'var(--red)';v.textContent=ok?`合格交付：必过 3/3，其余 ${n}/5，计入履约率`:`暂不合格：必过 ${mc}/3，其余 ${n}/5（需必过全过、其余 ≥ 4）`;$('#qAct').hidden=false;$('#qPass').hidden=!ok;$('#qFix').hidden=ok;if(ok){$('#qOut').hidden=true;$('#qCopy').hidden=true}}
+const QFIX={Q1:{en:'Please open with the before/after: show the messy {scene} in the first 3 seconds, then the organized result.',es:'Abre con el antes y después: muestra {scene} desordenado en los primeros 3 segundos y luego el resultado ordenado.'},Q2:{en:'Add one clear shot of the product in use for at least 2 seconds ({demo}).',es:'Agrega una toma clara del producto en uso de al menos 2 segundos ({demo}).'},Q3:{en:'Please film in your real kitchen or bathroom, not a staged set.',es:'Graba en tu cocina o baño real, no en un set preparado.'},Q4:{en:'Keep the product clearly visible for at least 10 seconds.',es:'Mantén el producto bien visible al menos 10 segundos.'},Q5:{en:'End with a voiceover or caption pointing viewers to the orange cart.',es:'Termina con voz o texto que invite a tocar el carrito naranja.'},Q6:{en:'Please link this product to the video in TikTok Shop.',es:'Vincula este producto al video en TikTok Shop.'},Q7:{en:'Please turn on the commercial content label and avoid claims like "guaranteed" or "the best".',es:'Activa la etiqueta de contenido comercial y evita frases como "garantizado" o "el mejor".'},Q8:{en:'Please reshoot with brighter lighting and a tidier final shot.',es:'Vuelve a grabar con más luz y una toma final más ordenada.'}};
+$('#qFix').addEventListener('click',()=>{const id=$('#bCreator').value,r=findR(id);if(!r)return;const L=bLang(),pr=prodFor(id);const miss=$$('#qList input').filter(x=>!x.checked).map(x=>QFIX[x.dataset.k][L].replace('{scene}',pr['scene_'+L]||'').replace('{demo}',(pr['demo_'+L]||'').toLowerCase()));const head=L==='es'?`¡Hola ${shortName(r)}! Gracias por el video 🙌 Antes de publicarlo, ¿podrías ajustar esto?`:`Hi ${shortName(r)}! Thanks so much for the video 🙌 Before it goes live, could you adjust a few things?`;const tail=L==='es'?'¡Con estos cambios queda perfecto! Avísame cuando esté listo.':"With these tweaks it'll be perfect! Let me know when it's ready.";$('#qOut').textContent=[head,'',...miss.map((x,i)=>`${i+1}. ${x}`),'',tail].join('\n');$('#qOut').hidden=false;$('#qCopy').hidden=false;const tk=track[id];if(tk){tk.qc={ok:false,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday()}});
+$('#qCopy').addEventListener('click',e=>copyText(e.currentTarget,$('#qOut').textContent));
+$('#qPass').addEventListener('click',e=>{const id=$('#bCreator').value,tk=track[id];if(!tk){e.currentTarget.textContent='这位达人不在看板里';return}tk.qc={ok:true,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday();e.currentTarget.textContent='已记到看板'});
 $('#qList').addEventListener('change',verdict);verdict();
 
 /* ---------- M6 review ---------- */
@@ -1006,6 +1044,8 @@ const OVER=7;
 function review(){
  const n=k=>{const v=$('#'+k).value;return v===''?null:+v};const V=n('rViews'),med=n('rMed')||500,done=$('#rDone').checked;
  $('#rOverW').hidden=done;
+ const vals=['rViews','rLikes','rCom','rShare','rClicks','rOrders'].map(n);const errs=[];if(vals.some(x=>x!=null&&x<0))errs.push('数字不能为负');if(V!=null){if(['rLikes','rCom','rShare'].some(k=>(n(k)||0)>V))errs.push('点赞、评论、分享都不应超过播放');if((n('rClicks')||0)>V)errs.push('商品点击不应超过播放')}if(n('rOrders')!=null&&n('rOrders')>(n('rClicks')??Infinity))errs.push('订单不应超过商品点击');
+ if(errs.length){$('#rFun').innerHTML='';$('#rDx').innerHTML=`<div class="big" style="color:var(--red)">请核对数据</div><p class="small" style="margin-top:6px">${errs.join('；')}。可能是填错了行或列。</p>`;$('#rNote').textContent='';return}
  const eng=V&&[n('rLikes'),n('rCom'),n('rShare')].some(x=>x!=null)?((n('rLikes')||0)+(n('rCom')||0)+(n('rShare')||0))/V:null;
  const ctr=V&&n('rClicks')!=null?n('rClicks')/V:null,cvr=n('rClicks')>0&&n('rOrders')!=null?n('rOrders')/n('rClicks'):null;
  const bar=(l,v,th,max,txt)=>`<div class="fs"><span>${l}</span><div class="t"><div class="f" style="width:${v==null?0:Math.min(v/max,1)*100}%;background:${v==null?'transparent':th!=null&&v<th?'var(--red)':'var(--green)'}"></div>${th!=null?`<div class="th" style="left:${th/max*100}%"></div>`:''}</div><span class="v">${txt}</span></div>`;
@@ -1033,54 +1073,60 @@ function goReview(id){const t=track[id];$('#rPreset').value='x';setPreset();rFor
 
 /* ---------- batch review + ROI ---------- */
 $('#rMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#rMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rOne').hidden=b.dataset.m!=='one';$('#rBatch').hidden=b.dataset.m==='one'});
-const BA={name:['达人','达人昵称','达人名称','creator','Creator','Creator name'],views:['播放','播放量','视频播放量','views','Video views'],likes:['点赞','点赞数','likes','Likes'],com:['评论','评论数','comments','Comments'],share:['分享','分享数','shares','Shares'],clicks:['商品点击','商品点击次数','clicks','Product clicks'],orders:['订单','订单数','成交订单数','orders','Orders'],gmv:['GMV','成交金额','gmv'],samples:['寄样数','样品数']};
+const BA={id:['达人ID','达人id','ID','handle','username','Creator ID'],name:['达人','达人昵称','达人名称','creator','Creator','Creator name'],views:['播放','播放量','视频播放量','views','Video views'],likes:['点赞','点赞数','likes','Likes'],com:['评论','评论数','comments','Comments'],share:['分享','分享数','shares','Shares'],clicks:['商品点击','商品点击次数','clicks','Product clicks'],orders:['订单','订单数','成交订单数','orders','Orders'],gmv:['GMV','成交金额','gmv'],samples:['寄样数','样品数']};
 let bc=store.get('tca-roi',{cost:12,rate:10});$('#bCost').value=bc.cost;$('#bRate').value=bc.rate;
-const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/[,$\s%]/g,''));return isNaN(n)?null:n};
+const num=v=>numU(typeof v==='string'?v.replace('%',''):v);
 function diagnose(o){const V=o.views,eng=V?((o.likes||0)+(o.com||0)+(o.share||0))/V:null,ctr=V&&o.clicks!=null?o.clicks/V:null,cvr=o.clicks>0&&o.orders!=null?o.orders/o.clicks:null,probs=[];if(o.med&&V<o.med)probs.push('播放低');if(eng!=null&&eng<.02)probs.push('互动低');if(ctr!=null&&ctr<.01)probs.push('点击低');if(cvr!=null&&cvr<.03&&o.clicks>=100)probs.push('转化低');return{eng,ctr,cvr,probs,viral:!!(o.med&&V>=o.med*5)}}
 function medFor(name){const n=String(name).toLowerCase();const r=S.data.find(x=>shortName(x).toLowerCase()===n||String(x.name).toLowerCase()===n||String(x.name).toLowerCase().startsWith(n));if(r){const v=viewsOf(r).v;if(v)return v}const m=MED[name];return m||null}
 let bRows=null,bSampleFlag=false;
 function runBatch(){
  if(!bRows){$('#bTable tbody').innerHTML='<tr><td colspan="12" class="empty">导入视频数据，或先载入示例看看效果</td></tr>';$('#bSum').innerHTML='';S.batch=null;return}
  const cost=num($('#bCost').value)||0,rate=(num($('#bRate').value)||0)/100;store.set('tca-roi',{cost,rate:rate*100});
- const g={};bRows.forEach(r=>{(g[r.name]??=[]).push(r)});
+ const g={};bRows.forEach(r=>{const tid=r.id&&track[r.id]?r.id:tidByName(r.name);const key=tid||r.id||String(r.name).toLowerCase();(g[key]??=[]).push({...r,tid})});
  const tot={views:0,clicks:0,orders:0,gmv:0,cost:0};const cnt={};
- const out=Object.entries(g).map(([name,rows])=>{
-  const posted=rows.filter(r=>r.views>0),med=medFor(name);
+ const out=Object.entries(g).map(([key,rows])=>{const name=rows[0].tid?track[rows[0].tid].name:rows[0].name;
+  rows.forEach(r=>{r.bad=[r.views,r.likes,r.com,r.share,r.clicks,r.orders,r.gmv].some(x=>x!=null&&x<0)||(r.views>0&&((r.likes||0)>r.views||(r.com||0)>r.views||(r.share||0)>r.views||(r.clicks||0)>r.views))||(r.orders||0)>(r.clicks??Infinity)});
+  const posted=rows.filter(r=>r.views>0&&!r.bad),med=medFor(name);
   const s=k=>posted.reduce((a,r)=>a+(r[k]||0),0);const V=s('views'),C=s('clicks'),O=s('orders'),G=rows.reduce((a,r)=>a+(r.gmv||0),0);
-  const tid=tidByName(name),tk=tid?track[tid]:null;const colS=rows.reduce((a,r)=>a+(r.samples||0),0);const samples=colS||(tk?.d?.['已寄样']?1:0);const inv=samples*cost+G*rate;const roi=inv?G/inv:null;
+  const tid=rows[0].tid,tk=tid?track[tid]:null;const colS=rows.reduce((a,r)=>a+(r.samples||0),0);const samples=colS||(tk?.d?.['已寄样']?1:0);const inv=samples*cost+G*rate;const roi=inv?G/inv:null;
   const ds=posted.map(r=>diagnose({...r,med}));const pr=ds.flatMap(d=>d.probs);const top=pr[0]||(posted.length?'全部达标':'未发布');
-  const viral=ds.some(d=>d.viral);let tier;
-  if(!posted.length)tier=samples?'先催拍，超期 7 天停止合作':'未寄样，不计成本';else if(O>=50||viral)tier='长期合作';else if(roi!=null&&roi>=1)tier='共创再试（已回本）';else tier=posted.length===1?'共创再试':'停止合作';
+  const viral=ds.some(d=>d.viral);let tier,why;const fixable=pr.some(x=>x==='播放低'||x==='互动低'||x==='点击低');
+  if(!tk&&!colS){tier='—';why='未在跟进看板，先确认是否合作过、是否寄过样'}
+  else if(!posted.length){tier=samples?'先催拍':'—';why=samples?'已寄样未发布；超过约定日期 7 天仍未发布再停止合作':'未寄样，不计成本'}
+  else if(O>=50||viral){tier='长期合作';why=O>=50?`出单 ${O}，达到 50 单（模拟门槛）`:'播放达到达人中位数 5 倍，记为爆款'}
+  else if(roi!=null&&roi>=1){tier=pr.length?'共创再试':'长期合作';why=pr.length?`已回本（ROI ${roi.toFixed(1)}），短板：${[...new Set(pr)].join('、')}`:`已回本（ROI ${roi.toFixed(1)}）且各环节达标`}
+  else if(posted.length===1&&fixable){tier='共创再试（最后一次）';why=`未回本（ROI ${roi==null?'—':roi.toFixed(1)}），但问题在视频本身（${[...new Set(pr)].join('、')}），按诊断改 Brief 再拍一条`}
+  else{tier='停止合作';why=`未回本（ROI ${roi==null?'—':roi.toFixed(1)}）${posted.length>1?'，已拍过多条仍未改善':'，问题不在视频可改进的环节'}`}
   tot.views+=V;tot.clicks+=C;tot.orders+=O;tot.gmv+=G;tot.cost+=inv;cnt[top]=(cnt[top]||0)+1;
-  return{name,n:posted.length,V,ctr:V?C/V:null,cvr:C?O/C:null,O,G,inv,roi,top,tier,tid,st:tk?.st||'不在看板'};
+  return{name,n:posted.length,V,ctr:V?C/V:null,cvr:C?O/C:null,O,G,inv,roi,top,tier,why,tid,st:tk?.st||'不在看板',bad:rows.some(r=>r.bad),ads:tk?.ads};
  }).sort((a,b)=>(b.roi??-1)-(a.roi??-1));
  const money=v=>'$'+Math.round(v).toLocaleString('en-US');
  $('#bSum').innerHTML=[['总投入',money(tot.cost)],['总 GMV',money(tot.gmv)],['整体 ROI',tot.cost?(tot.gmv/tot.cost).toFixed(1):'—'],['出单达人',`${out.filter(r=>r.O>0).length} / ${out.length}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
  $('#bTitle').textContent=`批量复盘 · ${out.length} 位达人${bSampleFlag?'（模拟数据）':''}`;
- $('#bTable tbody').innerHTML=out.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td><span class="pill ${pcls[r.st]||'p-no'}">${esc(r.st)}</span></td><td class="num">${r.n}</td><td class="num">${wan(r.V)}</td><td class="num">${pct(r.ctr,2)}</td><td class="num">${pct(r.cvr)}</td><td class="num">${fmt(r.O)}</td><td class="num">${money(r.G)}</td><td class="num">${money(r.inv)}</td><td class="num"><b style="color:${r.roi>=1?'var(--green)':'var(--red)'}">${r.roi==null?'—':r.roi.toFixed(1)}</b></td><td>${esc(r.top)}</td><td>${esc(r.tier)}</td></tr>`).join('');
+ $('#bTable tbody').innerHTML=out.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td><span class="pill ${pcls[r.st]||'p-no'}">${esc(r.st)}</span></td><td class="num">${r.n}</td><td class="num">${wan(r.V)}</td><td class="num">${pct(r.ctr,2)}</td><td class="num">${pct(r.cvr)}</td><td class="num">${fmt(r.O)}</td><td class="num">${money(r.G)}</td><td class="num">${money(r.inv)}</td><td class="num"><b style="color:${r.roi>=1?'var(--green)':'var(--red)'}">${r.roi==null?'—':r.roi.toFixed(1)}</b></td><td>${r.bad?'<span class="bad">⚠ 有数据异常行已跳过</span><br>':''}${esc(r.top)}${r.n?`<br><span class="tiny">${r.ads?'含投流':'自然流量'}</span>`:''}</td><td><b>${esc(r.tier)}</b><br><span class="tiny">${esc(r.why)}</span></td></tr>`).join('');
  const top=Object.entries(cnt).filter(([k])=>!['全部达标','未发布'].includes(k)).sort((a,b)=>b[1]-a[1])[0];
  S.batch={n:out.length,tot,top:top&&top[1]>=2?top[0]:null,sample:bSampleFlag,rows:out};renderFindings();
 }
 function tidByName(name){const n=String(name).toLowerCase().trim();return Object.keys(track).find(id=>String(track[id].name).toLowerCase()===n||id.toLowerCase()===n.replace(/^@/,''))||(S.data.find(x=>String(x.name).toLowerCase()===n||shortName(x).toLowerCase()===n)||{}).id&&Object.keys(track).find(id=>id===(S.data.find(x=>String(x.name).toLowerCase()===n||shortName(x).toLowerCase()===n)||{}).id)}
-function syncBatch(){let ch=0;const today=iso(TODAY);(bRows||[]).filter(r=>r.views>0).forEach(r=>{const id=tidByName(r.name);if(!id)return;const tk=track[id];if(ST.indexOf(tk.st)<ST.indexOf('已发布')){tk.st='已发布';ch++}tk.d=tk.d||{};if(!tk.d['已发布']){tk.d['已发布']=today;ch++}if(!tk.reviewed){tk.reviewed=today;ch++}});if(ch){saveTrack()}return ch}
+function syncBatch(){let ch=0;const today=iso(TODAY);(bRows||[]).filter(r=>r.views>0).forEach(r=>{const id=r.id&&track[r.id]?r.id:tidByName(r.name);if(!id)return;const tk=track[id];if(ST.indexOf(tk.st)<ST.indexOf('已发布')){tk.st='已发布';ch++}tk.d=tk.d||{};if(!tk.d['已发布']){tk.d['已发布']=today;ch++}if(!tk.reviewed){tk.reviewed=today;ch++}});if(ch){saveTrack()}return ch}
 function loadBatch(rows,sample){bRows=rows;bSampleFlag=sample;const ch=syncBatch();runBatch();renderToday();rescreen();renderRes();if(ch&&!sample)$('#bMsg').textContent+=` 已同步到跟进看板（${ch} 处更新）。`}
 $('#bSample').addEventListener('click',()=>{loadBatch(SAMPLE.camp.filter(c=>c['数据类型']==='模拟').map(c=>({name:c['达人'],views:num(c['播放']),likes:num(c['点赞']),com:num(c['评论']),share:num(c['分享']),clicks:num(c['商品点击']),orders:num(c['订单']),gmv:num(c['GMV']),samples:1})),true);$('#bMsg').textContent='已载入 4 位达人的模拟合作数据。'});
-async function batchFile(f){$('#bMsg').textContent='正在读取…';try{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array'});const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});const mapped=rows.map(r=>{const o={};const ks=Object.keys(r);for(const[k,al]of Object.entries(BA)){const h=al.find(a=>ks.includes(a));if(h!=null)o[k]=k==='name'?String(r[h]).trim():num(r[h])}return o}).filter(o=>o.name);if(!mapped.length)throw new Error('没有找到“达人”列，请对照左侧列名检查');loadBatch(mapped,false);$('#bMsg').textContent=`读取 ${mapped.length} 条视频。`}catch(err){$('#bMsg').innerHTML=`<span class="bad">${esc(err.message||err)}</span>`}}
+async function batchFile(f){$('#bMsg').textContent='正在读取…';try{const{rows,head}=await readSheet(f);const mapped=rows.map(r=>{const o={};const ks=Object.keys(r);for(const[k,al]of Object.entries(BA)){const h=al.find(a=>ks.includes(a));if(h!=null)o[k]=k==='name'?String(r[h]).trim():k==='id'?normId(r[h]):num(r[h])}if(!o.name&&o.id)o.name=o.id;return o}).filter(o=>o.name);if(!mapped.length)throw new Error(`没有找到“达人”或“达人ID”列。读到的表头是：${head.join('、')||'（空）'}`);loadBatch(mapped,false);$('#bMsg').textContent=`读取 ${mapped.length} 条视频。`}catch(err){$('#bMsg').innerHTML=`<span class="bad">${esc(err.message||err)}</span>`}}
 $('#bFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)batchFile(f);e.target.value=''});
 const bd=$('#bDrop');['dragenter','dragover'].forEach(x=>bd.addEventListener(x,e=>{e.preventDefault();bd.classList.add('over')}));['dragleave','drop'].forEach(x=>bd.addEventListener(x,e=>{e.preventDefault();bd.classList.remove('over')}));bd.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)batchFile(f)});
 ['bCost','bRate'].forEach(k=>$('#'+k).addEventListener('input',runBatch));
 $('#bCopyCsv').addEventListener('click',e=>copyText(e.currentTarget,S.batch?csv([['达人','视频数','播放','点击率','下单率','订单','GMV','投入','ROI','主要问题','续约建议'],...S.batch.rows.map(r=>[r.name,r.n,r.V,r.ctr==null?'':(r.ctr*100).toFixed(2)+'%',r.cvr==null?'':(r.cvr*100).toFixed(1)+'%',r.O,r.G.toFixed(2),r.inv.toFixed(2),r.roi==null?'':r.roi.toFixed(2),r.top,r.tier])]):''));
 
 /* ---------- products ---------- */
-const PF=[['brand','品牌'],['cn','中文名'],['en','英文名'],['es','西语名'],['sen','英文简称（例如 organizer）'],['ses','西语简称'],['p1','单件价格（$）','number'],['p2','两件装价格（$，没有可留空）','number'],['link','商品链接','url'],['proof_en','参考爆款一句话（英，可留空）','area'],['proof_es','参考爆款一句话（西，可留空）','area'],['ba_en','Before/After 拍法（英）','area'],['ba_es','Before/After 拍法（西）','area'],['demo_en','使用演示要点（英）','area'],['demo_es','使用演示要点（西）','area'],['best_en','最佳视频参考（英，催拍用）','area'],['best_es','最佳视频参考（西，催拍用）','area']];
+const PF=[['brand','品牌'],['cn','中文名'],['en','英文名'],['es','西语名'],['sen','英文简称（例如 organizer）'],['ses','西语简称'],['p1','单件价格（$）','number'],['p2','两件装价格（$，没有可留空）','number'],['link','商品链接','url'],['proof_en','参考爆款一句话（英，可留空）','area'],['proof_es','参考爆款一句话（西，可留空）','area'],['ba_en','Before/After 拍法（英）','area'],['ba_es','Before/After 拍法（西）','area'],['demo_en','使用演示要点（英）','area'],['demo_es','使用演示要点（西）','area'],['best_en','最佳视频参考（英，催拍用）','area'],['best_es','最佳视频参考（西，催拍用）','area'],['scene_cn','拍摄场景（中，例如 水槽下柜子）'],['scene_en','拍摄场景（英，例如 under the sink）'],['scene_es','拍摄场景（西，例如 debajo del fregadero）']];
 function renderProd(){
  $('#pSel').innerHTML=products.map(x=>`<option value="${esc(x.id)}" ${x.id===P().id?'selected':''}>${esc(x.cn||x.en||'未命名产品')}</option>`).join('');
  $('#pDel').disabled=products.length<2;
- const p=P();$('#pForm').innerHTML='<h3>产品信息</h3><div class="nums">'+PF.map(([k,l,ty])=>ty==='area'?`<label class="fld" style="grid-column:1/-1"><span>${l}</span><textarea data-k="${k}" id="pf_${k}">${esc(p[k]??'')}</textarea></label>`:`<label class="fld"><span>${l}</span><input data-k="${k}" id="pf_${k}" type="${ty||'text'}" value="${esc(p[k]??'')}"></label>`).join('')+'</div><p class="tiny">参考爆款要如实填写来源；不确定的数字不要写进话术。</p>';
+ const p=P();$('#pForm').innerHTML='<h3>产品信息</h3><div class="nums">'+PF.map(([k,l,ty])=>ty==='area'?`<label class="fld" style="grid-column:1/-1"><span>${l}</span><textarea data-k="${k}" id="pf_${k}">${esc(p[k]??'')}</textarea></label>`:`<label class="fld"><span>${l}</span><input data-k="${k}" id="pf_${k}" type="${ty||'text'}" value="${esc(p[k]??'')}"></label>`).join('')+'</div><p class="tiny">英文名、西语名、单件价格、拍摄场景为必填，没填完话术和 Brief 不会生成。参考爆款要如实填写来源；不确定的数字不要写进话术。已在跟进的达人绑定建联时的产品，换产品不影响他们。</p>';
 }
 $('#pForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const p=P();p[k]=e.target.type==='number'?(e.target.value===''?null:+e.target.value):e.target.value;saveProd();if(k==='cn'||k==='en')$('#pSel').selectedOptions[0].textContent=p.cn||p.en||'未命名产品';renderMsg();renderBrief()});
 $('#pSel').addEventListener('change',e=>{pid=e.target.value;saveProd();renderProd();renderMsg();renderBrief()});
-$('#pAdd').addEventListener('click',()=>{const id='p'+Date.now();products.push({id,brand:P().brand,cn:'新产品',en:'',es:'',sen:'',ses:'',p1:null,p2:null,link:'',proof_en:'',proof_es:'',ba_en:'',ba_es:'',demo_en:'',demo_es:'',best_en:'',best_es:''});pid=id;saveProd();renderProd();renderMsg();renderBrief()});
+$('#pAdd').addEventListener('click',()=>{const id='p'+Date.now();products.push({id,brand:P().brand,cn:'新产品',en:'',es:'',sen:'',ses:'',p1:null,p2:null,link:'',scene_cn:'',scene_en:'',scene_es:'',proof_en:'',proof_es:'',ba_en:'',ba_es:'',demo_en:'',demo_es:'',best_en:'',best_es:''});pid=id;saveProd();renderProd();renderMsg();renderBrief()});
 $('#pDel').addEventListener('click',e=>{const b=e.currentTarget;if(products.length<2)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='再点一次确认删除';return}delete b.dataset.c;b.textContent='删除这个产品';products=products.filter(x=>x.id!==P().id);pid=products[0].id;saveProd();renderProd();renderMsg();renderBrief()});
 
 /* ---------- today & board ---------- */
@@ -1093,36 +1139,38 @@ function tasks(){
   const d=k=>parseD(t.d?.[k]);
   if(t.st==='已建联'&&d('已建联')){const last=parseD(t.fu)||d('已建联');const g=dayDiff(last,T0);if(g>=3)out.push({id,name:t.name,k:'未回复',c:'#e08a00',note:`建联后 ${g} 天未回复，再跟进一次`,late:true,go:()=>goOut(id,1)})}
   if(t.st==='已到货'){const arr=d('已到货'),due=parseD(t.due)||(arr&&addD(arr,7));if(due&&T0>due){const ov=dayDiff(due,T0),nd=parseD(t.nudge);if(!nd||dayDiff(nd,T0)>=3)out.push({id,name:t.name,k:'催拍',c:'#e5484d',note:`超过约定日期 ${ov} 天未发布${ov>OVER?'，可考虑停止合作':''}`,late:true,go:()=>goOut(id,3)})}else if(!t.rem)out.push({id,name:t.name,k:'到货提醒',c:'#0071e3',note:`${md(t.d['已到货'])}到货，发拍摄要点`,go:()=>goOut(id,2)})}
-  if(t.st==='已发布'){const p=d('已发布');if(p&&!t.spark&&dayDiff(p,T0)<=7)out.push({id,name:t.name,k:'要 Spark Code',c:'#5e5ce6',note:'发布后索要投流授权码',go:()=>goOut(id,4)});if(p&&!t.reviewed&&dayDiff(p,T0)>=7)out.push({id,name:t.name,k:'待复盘',c:'#30b0c7',note:`发布满 ${dayDiff(p,T0)} 天`,go:()=>goReview(id)})}
+  if(t.st==='已发布'){const p=d('已发布');const sp=parseD(t.spark);if(p&&!t.sparkGot&&dayDiff(p,T0)<=14&&(!sp||dayDiff(sp,T0)>=3))out.push({id,name:t.name,k:'要 Spark Code',c:'#5e5ce6',note:sp?`${dayDiff(sp,T0)} 天前要过，还没收到，再提醒一次；收到后在看板勾选`:'发布后索要投流授权码，收到后在看板勾选',go:()=>goOut(id,4)});if(p&&!t.reviewed&&dayDiff(p,T0)>=7)out.push({id,name:t.name,k:'待复盘',c:'#30b0c7',note:`发布满 ${dayDiff(p,T0)} 天`,go:()=>goReview(id)})}
  }
- const pr={'催拍':0,'未回复':1,'到货提醒':2,'要 Spark Code':3,'待复盘':4,'待建联':5};
+ (S.batch?.rows||[]).forEach(r=>{const tk=r.tid&&track[r.tid];if(tk&&r.tier==='长期合作'&&!tk.renewDone)out.push({id:r.tid,name:tk.name,k:'续约',c:'#1d8f4e',note:'复盘结论长期合作：申请定向佣金（需运营确认）、Spark Code 投流、寄新品',done:()=>{tk.renewDone=iso(TODAY);delete tk.demo;saveTrack();renderToday()},btn:'已处理'})});
+ const q=S.res.filter(r=>r.tier==='待确认').length;if(q)out.push({id:'',name:`${q} 位达人`,k:'待确认',c:'#8e8e93',note:'按 AI 排序看视频、人工打分；确认后才能进建联清单',go:()=>{showTab('p2');goTab('p2')},btn:'去确认'});
+ const pr={'催拍':0,'未回复':1,'到货提醒':2,'要 Spark Code':3,'待复盘':4,'续约':5,'待建联':6,'待确认':7};
  return out.sort((a,b)=>pr[a.k]-pr[b.k]);
 }
 let TASKS=[];
 function renderToday(){
  const wk='日一二三四五六'[TODAY.getDay()];$('#todayTitle').textContent=`今日待办 · ${TODAY.getMonth()+1} 月 ${TODAY.getDate()} 日 周${wk}`;
  TASKS=tasks();
- $('#todo').innerHTML=TASKS.length?TASKS.map((t,i)=>`<div class="task"><div class="ic" style="background:${t.c}">${esc(t.k[0])}</div><div><b>${esc(t.name)} · ${esc(t.k)}</b><small class="${t.late?'late':''}">${esc(t.note)}</small></div><button class="btn sm" data-i="${i}">去处理</button></div>`).join(''):'<p class="empty">今天没有待办。人工确认达人后，建联清单会出现在这里。</p>';
+ $('#todo').innerHTML=TASKS.length?TASKS.map((t,i)=>`<div class="task"><div class="ic" style="background:${t.c}">${esc(t.k[0])}</div><div><b>${esc(t.name)} · ${esc(t.k)}</b><small class="${t.late?'late':''}">${esc(t.note)}</small></div><button class="btn sm${t.done?' grey':''}" data-i="${i}">${t.btn||'去处理'}</button></div>`).join(''):'<p class="empty">今天没有待办。人工确认达人后，建联清单会出现在这里。</p>';
  const dot=$('#todoDot');dot.hidden=!TASKS.length;dot.textContent=TASKS.length;
  const ids=Object.keys(track),T=Object.values(track);
- const contacted=T.length,replied=T.filter(t=>t.d?.['已回复']).length,shipped=T.filter(t=>t.d?.['已寄样']).length,pub=T.filter(t=>t.d?.['已发布']).length;
+ const contacted=T.filter(t=>t.d?.['已回复']||(t.d?.['已建联']&&dayDiff(parseD(t.d['已建联']),TODAY)>=3)).length,waitR=T.length-contacted,replied=T.filter(t=>t.d?.['已回复']).length,shipped=T.filter(t=>t.d?.['已寄样']).length,pub=T.filter(t=>t.d?.['已发布']).length;
  const gap=(a,b)=>{const xs=T.map(t=>[parseD(t.d?.[a]),parseD(t.d?.[b])]).filter(([x,y])=>x&&y).map(([x,y])=>dayDiff(x,y));return xs.length?(xs.reduce((s,v)=>s+v,0)/xs.length).toFixed(1):'—'};
  const pubs=T.filter(t=>t.d?.['已发布']&&t.due);const ontime=pubs.filter(t=>t.d['已发布']<=t.due).length;
- $('#rates').innerHTML=[['跟进中',T.filter(t=>t.st!=='已停止').length,'位达人'],['回复率',contacted?pct(replied/contacted,0):'—',`${replied} / ${contacted} 已建联`],['履约率',shipped?pct(pub/shipped,0):'—',`${pub} / ${shipped} 已寄样发布`],['按时发布',pubs.length?pct(ontime/pubs.length,0):'—',`${ontime} / ${pubs.length} 在约定日前`],['平均回复',gap('已建联','已回复'),'天（建联 → 回复）'],['到货 → 发布',gap('已到货','已发布'),'天（平均）']].map(([k,v,s])=>`<div><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
+ $('#rates').innerHTML=[['跟进中',T.filter(t=>t.st!=='已停止').length,'位达人'],['回复率',contacted?pct(replied/contacted,0):'—',`${replied} / ${contacted} 已建联满 3 天${waitR?`，${waitR} 位等待回复`:''}`],['履约率',shipped?pct(pub/shipped,0):'—',`${pub} / ${shipped} 已寄样发布`],['按时发布',pubs.length?pct(ontime/pubs.length,0):'—',`${ontime} / ${pubs.length} 在约定日前`],['平均回复',gap('已建联','已回复'),'天（建联 → 回复）'],['到货 → 发布',gap('已到货','已发布'),'天（平均）']].map(([k,v,s])=>`<div><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
  const eff={};T.forEach(x=>{const k=x.v||'未记录',l=x.lang==='es'?'es':'en';(eff[k]??={en:[0,0],es:[0,0]});eff[k][l][0]++;if(x.d?.['已回复'])eff[k][l][1]++});
  const cell=([n,m])=>n?`${m}/${n}（${pct(m/n,0)}）`:'—';
  $('#effTable tbody').innerHTML=Object.keys(eff).length?Object.entries(eff).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${cell(v.en)}</td><td class="num">${cell(v.es)}</td><td class="num"><b>${cell([v.en[0]+v.es[0],v.en[1]+v.es[1]])}</b></td></tr>`).join('')+(T.length<10?'<tr><td colspan="4" class="tiny">样本少于 10 条，先作参考</td></tr>':''):'<tr><td colspan="4" class="empty">还没有发出的建联话术</td></tr>';
  const demo=T.some(t=>t.demo);
  $('#demoBanner').innerHTML=S.ds==='sample'&&demo?'<div class="banner"><span>示例进度（模拟）：用来演示待办和看板如何运作，日期按今天自动推算。</span><button class="btn sm grey" id="clrDemo">清空示例进度</button></div>':'';
  $('#clrDemo')?.addEventListener('click',()=>{track={};saveTrack();renderToday();fillOutreach()});
- $('#board tbody').innerHTML=ids.length?ids.map(id=>{const t=track[id];const lp=t.d?.['已发布']&&t.due&&t.d['已发布']>t.due?`逾期发布 ${dayDiff(parseD(t.due),parseD(t.d['已发布']))} 天`:'';const late=[...TASKS.filter(x=>x.id===id&&x.late).map(x=>x.note),lp].filter(Boolean).join('；');const hist=ST.filter(s=>t.d?.[s]).map(s=>`${s.slice(1)} ${md(t.d[s]).replace(' 月 ','/').replace(' 日','')}`).join(' · ')+(t.reviewed?' · 已复盘':'');const due=t.st==='已到货'||t.due;return `<tr data-id="${esc(id)}"><td><b>${esc(t.name)}</b><br><span class="tiny">${esc(hist)}</span>${S.ds==='own'?`<a class="tt" href="https://www.tiktok.com/@${encodeURIComponent(id)}" target="_blank" rel="noopener">↗</a>`:''}</td><td><select data-f="st" aria-label="状态">${ST.map(s=>`<option ${s===t.st?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="date" data-f="date" value="${esc(t.d?.[t.st]||'')}" aria-label="日期"></td><td>${due?`<input type="date" data-f="due" value="${esc(t.due||'')}" aria-label="约定发布日期">`:''}</td><td><input type="text" data-f="order" value="${esc(t.order||'')}" placeholder="—" aria-label="订单号"></td><td class="small ${late?'bad':''}">${esc(late)}</td><td><button class="x2" data-f="del" aria-label="移出看板">×</button></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">还没有跟进中的达人</td></tr>';
+ $('#board tbody').innerHTML=ids.length?ids.map(id=>{const t=track[id];const lp=t.d?.['已发布']&&t.due&&t.d['已发布']>t.due?`逾期发布 ${dayDiff(parseD(t.due),parseD(t.d['已发布']))} 天`:'';const late=[...TASKS.filter(x=>x.id===id&&x.late).map(x=>x.note),lp].filter(Boolean).join('；');const hist=ST.filter(s=>t.d?.[s]).map(s=>`${s.slice(1)} ${md(t.d[s]).replace(' 月 ','/').replace(' 日','')}`).join(' · ')+(t.nudges?.length||t.nudge?` · 催拍 ×${(t.nudges||[t.nudge]).length}（最近 ${md((t.nudges||[t.nudge]).at(-1)).replace(' 月 ','/').replace(' 日','')}）`:'')+(t.qc?` · ${t.qc.ok?'审核通过':'审核未过'} ${md(t.qc.d).replace(' 月 ','/').replace(' 日','')}`:'')+(t.reviewed?' · 已复盘':'')+(products.length>1&&t.pid?` · ${(products.find(x=>x.id===t.pid)||{}).cn||''}`:'');const due=t.st==='已到货'||t.due;return `<tr data-id="${esc(id)}"><td><b>${esc(t.name)}</b><br><span class="tiny">${esc(hist)}</span>${S.ds==='own'?`<a class="tt" href="https://www.tiktok.com/@${encodeURIComponent(id)}" target="_blank" rel="noopener">↗</a>`:''}</td><td><select data-f="st" aria-label="状态">${ST.map(s=>`<option ${s===t.st?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="date" data-f="date" value="${esc(t.d?.[t.st]||'')}" aria-label="日期"></td><td>${due?`<input type="date" data-f="due" value="${esc(t.due||'')}" aria-label="约定发布日期">`:''}</td><td><input type="text" data-f="order" value="${esc(t.order||'')}" placeholder="—" aria-label="订单号"></td><td class="small">${t.st==='已发布'?`<label style="display:flex;gap:6px;align-items:center;min-height:32px"><input type="checkbox" data-f="sg" ${t.sparkGot?'checked':''}>收到 Spark Code</label><label style="display:flex;gap:6px;align-items:center;min-height:32px"><input type="checkbox" data-f="ads" ${t.ads?'checked':''}>已投流</label>`:'—'}</td><td class="small ${late?'bad':''}">${esc(late)}</td><td><button class="x2" data-f="del" aria-label="移出看板">×</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">还没有跟进中的达人</td></tr>';
 }
-$('#todo').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)TASKS[+b.dataset.i]?.go()});
+$('#todo').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=TASKS[+b.dataset.i];(k?.done||k?.go)?.()});
 $('#board').addEventListener('change',e=>{const el=e.target,tr=el.closest('tr');if(!tr)return;const id=tr.dataset.id,t=track[id],f=el.dataset.f;if(!t)return;
- if(f==='st'){t.st=el.value;t.d=t.d||{};if(!t.d[t.st])t.d[t.st]=iso(TODAY);if(t.st==='已到货'&&!t.due)t.due=iso(addD(parseD(t.d['已到货']),7))}
+ if(f==='st'){t.st=el.value;t.d=t.d||{};if(!t.d[t.st])t.d[t.st]=iso(TODAY);const k=ST.indexOf(t.st);if(t.st!=='已停止')ST.slice(0,k).forEach(s=>{if(!t.d[s])t.d[s]=t.d[t.st]});if(t.st==='已到货'&&!t.due)t.due=iso(addD(parseD(t.d['已到货']),7))}
  if(f==='date'){t.d[t.st]=el.value;if(t.st==='已到货')t.due=el.value?iso(addD(parseD(el.value),7)):t.due}
- if(f==='due')t.due=el.value;if(f==='order')t.order=el.value.trim();
- delete t.demo;saveTrack();renderToday()});
+ if(f==='due')t.due=el.value;if(f==='order')t.order=el.value.trim();if(f==='sg')t.sparkGot=el.checked?iso(TODAY):null;if(f==='ads')t.ads=el.checked?iso(TODAY):null;
+ delete t.demo;saveTrack();renderToday();loadBrief();if(S.batch)runBatch()});
 $('#board').addEventListener('click',e=>{const b=e.target.closest('button[data-f=del]');if(!b)return;const id=b.closest('tr').dataset.id;if(b.dataset.c){delete track[id];saveTrack();renderToday();fillOutreach()}else{b.dataset.c=1;b.textContent='确认';b.style.color='var(--red)';b.style.fontSize='13px'}});
 
 /* ---------- findings ---------- */
