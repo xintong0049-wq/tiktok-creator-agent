@@ -389,6 +389,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .flag{font-size:13px;color:var(--ink);margin:4px 0;padding-left:14px;position:relative}.flag::before{content:"!";position:absolute;left:0;color:var(--blue);font-weight:700}
 .flag.v{font-weight:600}
 .est{display:none}
+@media(max-width:640px){.rsT td.sc,.rsT td.num{text-align:left!important}.rsT .sc{font-size:17px}.rsT tbody tr{padding:8px 0}}
 </style>
 <div class="panel" id="p2" role="tabpanel">
 <div class="grid">
@@ -1415,7 +1416,7 @@ function route(){const h=location.hash.slice(1);const v=h==='app'?'app':h==='abo
 addEventListener('hashchange',route);
 let IO=null;function obs(){if(!('IntersectionObserver' in window)){$$('.fade').forEach(x=>x.classList.add('in'));return}IO??=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');IO.unobserve(e.target)}}),{threshold:.12});$$('.fade:not(.in)').forEach(x=>IO.observe(x))}
 /* ---------- tour ---------- */
-const TOUR=[['每个分数都有理由','点开任意一位达人，会列出 Agent 在四个维度上的打分依据。你可以据此决定是否认同这个排序。',()=>wide()?$('#rsDetail'):$('#resCards').closest('.box')],['规则由你定','拖动权重滑块，候选排序实时变化。分数线、名额和 AI 校准也在这里。',()=>$('#wc').closest('.box')],['关键决定由你做','勾选确认后才进入建联；话术只生成草稿，不会自动发送。',()=>$('#appBanner')]];
+const TOUR=[['每个分数都有理由','点开任意一位达人，会列出 Agent 在四个维度上的打分依据。你可以据此决定是否认同这个排序。',()=>wide()?$('#rsDetail'):$('#resCards tr[data-id]')],['规则由你定','拖动权重滑块，候选排序实时变化。分数线、名额和 AI 校准也在这里。',()=>$('#wc').closest('.box')],['关键决定由你做','勾选确认后才进入建联；话术只生成草稿，不会自动发送。',()=>$('#appBanner')]];
 let tI=0,tEl=null;
 function startTour(){tourSeen=true;store.set('tca-tour',true);if(location.hash!=='#app')location.hash='app';showTab('p2');const first=[...S.res].filter(r=>r.conf).sort((a,b)=>b.total-a.total)[0]||S.res[0];if(first&&wide())openSheet(first.id);tI=0;$('#tour').hidden=false;tourStep()}
 function tourStep(){tEl?.classList.remove('tHi');const[h,p,g]=TOUR[tI];tEl=g();if(!tEl){endTour();return}tEl.scrollIntoView({block:'center'});tEl.classList.add('tHi');$('#tK').textContent=`快速导览 · ${tI+1} / ${TOUR.length}`;$('#tH').textContent=h;$('#tP').textContent=p;$('#tNext').textContent=tI===TOUR.length-1?'开始使用':'下一步';
