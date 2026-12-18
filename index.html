@@ -9,6 +9,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#000);--alt:light-dark(#f5f5f7,#111113);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e8e8ed,#2c2c2e);--blue:light-dark(#0071e3,#2997ff);--soft:light-dark(#e8e8ed,#2c2c2e);--green:var(--blue);--orange:var(--ink);--red:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
@@ -198,12 +199,12 @@ a.tt{color:var(--blue);text-decoration:none;font-size:12px;margin-left:6px}
 #p6 .grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 #p0 .grid>:first-child,#p1 .grid>:first-child,#p3 .grid>:first-child,#p4 .grid>:first-child,#p5 .grid>:first-child,#p7 .grid>:first-child{order:2}
 #vApp .box{border-radius:20px}
-@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:48px;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;gap:8px}.side .prod,.sidefoot,#seg .div,#seg .cnt{display:none}#seg{flex-direction:row}#seg button{min-height:40px;padding:6px 10px;grid-template-columns:22px auto}#vApp .grid,#p6 .grid{grid-template-columns:minmax(0,1fr)}#p0 .grid>:first-child,#p1 .grid>:first-child,#p3 .grid>:first-child,#p4 .grid>:first-child,#p5 .grid>:first-child,#p7 .grid>:first-child{order:0}}
-.tour{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:48px;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;gap:8px}.side .prod,.sidefoot,#seg .div,#seg .cnt{display:none}#seg{flex-direction:row}#seg button{flex:none;min-height:40px;padding:6px 10px;grid-template-columns:22px auto}#vApp .grid,#p6 .grid{grid-template-columns:minmax(0,1fr)}#p0 .grid>:first-child,#p1 .grid>:first-child,#p3 .grid>:first-child,#p4 .grid>:first-child,#p5 .grid>:first-child,#p7 .grid>:first-child{order:0}}
+.tour{position:fixed;inset:0;z-index:62;pointer-events:none}.tour .tpop{pointer-events:auto}
 .tpop{position:fixed;width:min(340px,calc(100vw - 32px));background:var(--card);border-radius:20px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
 .tpop .k{font-size:12px;color:var(--blue);font-weight:600}.tpop h4{font-size:20px;margin:6px 0 8px}.tpop p{font-size:14px;color:var(--mute)}
 .tpop .row{justify-content:space-between;margin-top:14px}
-.tHi{position:relative;z-index:61;box-shadow:0 0 0 4px var(--blue)!important;border-radius:20px}
+.tHi{position:relative;z-index:61;box-shadow:0 0 0 4px var(--blue),0 0 0 100vmax rgba(0,0,0,.35)!important;border-radius:20px}
 </style>
 <div class="app">
 <aside class="side">
@@ -389,6 +390,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .flag{font-size:13px;color:var(--ink);margin:4px 0;padding-left:14px;position:relative}.flag::before{content:"!";position:absolute;left:0;color:var(--blue);font-weight:700}
 .flag.v{font-weight:600}
 .est{display:none}
+@media(max-width:1000px){#rsDetail{display:none}}
 @media(max-width:640px){.rsT td.sc,.rsT td.num{text-align:left!important}.rsT .sc{font-size:17px}.rsT tbody tr{padding:8px 0}}
 </style>
 <div class="panel" id="p2" role="tabpanel">
@@ -1419,8 +1421,8 @@ let IO=null;function obs(){if(!('IntersectionObserver' in window)){$$('.fade').f
 const TOUR=[['每个分数都有理由','点开任意一位达人，会列出 Agent 在四个维度上的打分依据。你可以据此决定是否认同这个排序。',()=>wide()?$('#rsDetail'):$('#resCards tr[data-id]')],['规则由你定','拖动权重滑块，候选排序实时变化。分数线、名额和 AI 校准也在这里。',()=>$('#wc').closest('.box')],['关键决定由你做','勾选确认后才进入建联；话术只生成草稿，不会自动发送。',()=>$('#appBanner')]];
 let tI=0,tEl=null;
 function startTour(){tourSeen=true;store.set('tca-tour',true);if(location.hash!=='#app')location.hash='app';showTab('p2');const first=[...S.res].filter(r=>r.conf).sort((a,b)=>b.total-a.total)[0]||S.res[0];if(first&&wide())openSheet(first.id);tI=0;$('#tour').hidden=false;tourStep()}
-function tourStep(){tEl?.classList.remove('tHi');const[h,p,g]=TOUR[tI];tEl=g();if(!tEl){endTour();return}tEl.scrollIntoView({block:'center'});tEl.classList.add('tHi');$('#tK').textContent=`快速导览 · ${tI+1} / ${TOUR.length}`;$('#tH').textContent=h;$('#tP').textContent=p;$('#tNext').textContent=tI===TOUR.length-1?'开始使用':'下一步';
- requestAnimationFrame(()=>{const r=tEl.getBoundingClientRect(),pp=$('#tPop'),w=pp.offsetWidth,hh=pp.offsetHeight;let x=r.left-w-16,y=Math.max(64,Math.min(r.top,innerHeight-hh-16));if(x<16){x=Math.max(16,Math.min(r.left,innerWidth-w-16));y=r.bottom+12;if(y+hh>innerHeight-16)y=Math.max(64,r.top-hh-12)}pp.style.left=x+'px';pp.style.top=y+'px';$('#tNext').focus()})}
+function tourStep(){tEl?.classList.remove('tHi');const[h,p,g]=TOUR[tI];tEl=g();if(!tEl){endTour();return}if(wide())tEl.scrollIntoView({block:'center'});else scrollTo({top:tEl.getBoundingClientRect().top+scrollY-130,behavior:'instant'});tEl.classList.add('tHi');$('#tK').textContent=`快速导览 · ${tI+1} / ${TOUR.length}`;$('#tH').textContent=h;$('#tP').textContent=p;$('#tNext').textContent=tI===TOUR.length-1?'开始使用':'下一步';
+ requestAnimationFrame(()=>{const r=tEl.getBoundingClientRect(),pp=$('#tPop'),w=pp.offsetWidth,hh=pp.offsetHeight;let x=r.left-w-16,y=Math.max(64,Math.min(r.top,innerHeight-hh-16));if(!wide()){pp.style.left='16px';pp.style.top=(innerHeight-hh-16)+'px';$('#tNext').focus();return}if(x<16){x=Math.max(16,Math.min(r.left,innerWidth-w-16));y=r.bottom+12;if(y+hh>innerHeight-16)y=Math.max(64,r.top-hh-12)}pp.style.left=x+'px';pp.style.top=y+'px';$('#tNext').focus()})}
 function endTour(){tEl?.classList.remove('tHi');$('#tour').hidden=true}
 $('#tNext').addEventListener('click',()=>{if(++tI>=TOUR.length)endTour();else tourStep()});
 $('#tSkip').addEventListener('click',endTour);
