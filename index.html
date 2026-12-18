@@ -123,9 +123,9 @@ body.home .nav{background:rgba(22,22,23,.72);border-color:rgba(255,255,255,.1);c
 <div class="demo" id="demo" aria-live="polite">
 <div class="dtop"><ol class="dsteps" id="dSteps"><li data-s="1"><i>1</i>导入</li><li class="sep" aria-hidden="true"></li><li data-s="2"><i>2</i>初筛</li><li class="sep" aria-hidden="true"></li><li data-s="3"><i>3</i>打分</li><li class="sep" aria-hidden="true"></li><li data-s="4"><i>4</i>话术</li></ol><span class="dtag">示例数据¹ · 双层可抽拉置物架 · 美区</span></div>
 <div class="dbody" id="dBody">
-<div class="dstart"><h3>看 Agent 完成一轮达人筛选</h3><p class="mute" style="color:#6e6e73">从导入名单到生成建联话术，四步，约 25 秒。</p><button class="btn" id="dGo">▶ 用示例名单跑一遍</button><div class="dboxes"><div>① 导入名单</div><div>② 规则初筛</div><div>③ 四维打分</div><div>④ 话术 + 你来确认</div></div></div>
+<div class="dstart"><h3>看 Agent 完成一轮达人筛选</h3><p class="mute" style="color:#6e6e73">从导入名单到生成建联话术，四步，约 20 秒。</p><button class="btn" id="dGo">▶ 用示例名单跑一遍</button><div class="dboxes"><div>① 导入名单</div><div>② 规则初筛</div><div>③ 四维打分</div><div>④ 话术 + 你来确认</div></div></div>
 </div>
-<div class="dfoot"><span id="dStatus">无需登录 · 不会联系任何真实达人</span><div class="dbar" id="dBarW" hidden><i id="dBar"></i></div><span id="dRight">约 25 秒</span></div>
+<div class="dfoot"><span id="dStatus">无需登录 · 不会联系任何真实达人</span><div class="dbar" id="dBarW" hidden><i id="dBar"></i></div><span id="dRight">约 20 秒</span></div>
 </div>
 <p class="below" id="dBelow">看完演示后，可以在 <a href="#app">工作台</a> 导入你自己的名单</p>
 </section>
@@ -595,7 +595,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 </div>
 </div>
 </div></div>
-<div class="tour" id="tour" hidden><div class="tpop" role="dialog" aria-labelledby="tH" id="tPop"><div class="k" id="tK"></div><h4 id="tH"></h4><p id="tP"></p><div class="row"><button class="lnk" id="tSkip">跳过导览</button><button class="btn sm" id="tNext">下一步</button></div></div></div>
+<div class="tour" id="tour" hidden><div class="tpop" role="dialog" aria-labelledby="tH" id="tPop"><button class="x2" id="tX" aria-label="结束导览" style="position:absolute;right:10px;top:8px">×</button><div class="k" id="tK"></div><h4 id="tH"></h4><p id="tP"></p><div class="row"><button class="lnk" id="tSkip">结束导览</button><button class="btn sm" id="tNext">下一步</button></div></div></div>
 </main>
 
 <main class="view" id="vAbout">
@@ -666,7 +666,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 <section class="band alt"><div class="wrap">
 <h2 class="fade">工作原理。<span>六个模块，一条流水线。</span></h2>
 <div class="flow6 fade">
-<div class="r"><span class="m">M1</span><div><b>品类洞察</b><span>拆解家居爆款前 3 秒，归纳开头类型</span></div><div><div class="split"><i class="a" style="width:40%"></i><i class="h" style="width:60%"></i></div><div><span>Agent：统计播放与互动</span><span>人工：逐条看视频标注</span></div></div></div>
+<div class="r"><span class="m">M1</span><div><b>品类洞察</b><span>拆解家居爆款前 3 秒，归纳开头类型；结论已写进“拍摄 Brief”的开头类型选项</span></div><div><div class="split"><i class="a" style="width:40%"></i><i class="h" style="width:60%"></i></div><div><span>Agent：统计播放与互动</span><span>人工：逐条看视频标注</span></div></div></div>
 <div class="r"><span class="m">M2</span><div><b>规则初筛</b><span>播放、活跃度、直播占比、竞品、粉丝上限</span></div><div><div class="split"><i class="a" style="width:85%"></i><i class="h" style="width:15%"></i></div><div><span>Agent：按规则给出状态和理由</span><span>人工：复核待定</span></div></div></div>
 <div class="r"><span class="m">M3</span><div><b>四维复筛</b><span>内容 35 / 数据 25 / 场景 20 / 受众 20</span></div><div><div class="split"><i class="a" style="width:45%"></i><i class="h" style="width:55%"></i></div><div><span>Agent：数据分与排序</span><span>人工：看视频确认</span></div></div></div>
 <div class="r"><span class="m">M4</span><div><b>建联跟进</b><span>建联、到货提醒、催拍、发布后四段话术</span></div><div><div class="split"><i class="a" style="width:60%"></i><i class="h" style="width:40%"></i></div><div><span>Agent：英语 / 西语草稿与合规检查</span><span>人工：逐条发送</span></div></div></div>
@@ -756,7 +756,7 @@ function dedupe(rows){
   const o=m.get(r.id);
   if(!o){m.set(r.id,{...r,lists:[...(r.lists||[r.list])]});continue}
   for(const l of (r.lists||[r.list]))if(!o.lists.includes(l))o.lists.push(l);
-  for(const[k,v]of Object.entries(r))if((o[k]==null||o[k]==='')&&v!=null&&v!=='')o[k]=v;
+  for(const[k,v]of Object.entries(r))if(k!=='lists'&&k!=='list'&&k!=='listLabel'&&v!=null&&v!==''&&!(Array.isArray(v)&&!v.length))o[k]=v;
   if(r.vids&&(!o.vids||r.vids.length>o.vids.length))o.vids=r.vids;
   if(r.upd&&(!o.upd||r.upd>o.upd))o.upd=r.upd;
  }
@@ -814,7 +814,7 @@ function demoTrack(){const D=n=>iso(addD(TODAY,-n));const t=(id,name,st,d,x)=>({
  return{...t('nessrose05','Vanessa','已发布',{已建联:D(26),已回复:D(25),已寄样:D(24),已到货:D(20),已发布:D(14)},{due:D(13),spark:D(13),sparkGot:D(12),ads:D(11),v:'点名具体视频',lang:'en',order:'5781 2346 0098'}),
  ...t('mary_pradera','Maria','已发布',{已建联:D(24),已回复:D(22),已寄样:D(21),已到货:D(17),已发布:D(9)},{due:D(12),spark:D(8),sparkGot:D(7),v:'夸风格 / 人设',lang:'es',order:'5781 2346 0121'}),
  ...t('thecrazygoatshop','TheCrazyGoatShop','已发布',{已建联:D(20),已回复:D(19),已寄样:D(18),已到货:D(13),已发布:D(4)},{due:D(8),v:'点名具体视频',lang:'es',order:'5781 2346 0157'}),
- ...t('kaeli_morris','Kaeli','已到货',{已建联:D(20),已回复:D(17),已寄样:D(16),已到货:D(12)},{due:D(5),nudge:D(4),v:'点名具体视频',lang:'en',order:'5781 2346 0163'})}}
+ ...t('kaeli_morris','Kaeli','已到货',{已建联:D(20),已回复:D(17),已寄样:D(16),已到货:D(12)},{due:D(1),nudge:D(4),nudges:[D(4)],v:'点名具体视频',lang:'en',order:'5781 2346 0163'})}}
 function switchDs(ds){
  S.ds=ds;
  let rows;
@@ -826,8 +826,8 @@ function switchDs(ds){
  S.data=rows;S.preAll=false;store.set('tca-ds',ds);
  $$('#dsSwitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===ds));
  const own=store.get('tca-data-own',[]).length;
- $('#dsNote').textContent=ds==='sample'?'项目实际采集的美区达人（去重后 145 位）：竞品名单含 FastMoss 详情与 TikTok 近期播放，8 位有人工确认打分。仅显示昵称，不附账号链接。':own?`你导入的 ${own} 位达人，只保存在这台设备的浏览器里，显示 TikTok 主页链接。`:'还没有导入数据：在右侧拖入表格。';
- $('#clearOwn').hidden=ds!=='own'||!own;
+ $('#dsNote').textContent=ds==='sample'?'项目实际采集的美区达人（去重后 145 位）：竞品名单含 FastMoss 详情与 TikTok 近期播放，部分达人有人工确认打分。仅显示昵称，不附账号链接。':own?`你导入的 ${own} 位达人，只保存在这台设备的浏览器里，显示 TikTok 主页链接。`:'还没有导入数据：在右侧拖入表格。';
+ $('#clearOwn').hidden=ds!=='own'||!own;S.noteFix=ds==='sample';
  const lists={};rows.forEach(r=>{lists[r.listLabel||r.list]=(lists[r.listLabel||r.list]||0)+1});
  $('#loadedBox').innerHTML=rows.length?`<div class="loaded"><b>${rows.length}</b><span>位达人 · ${ds==='sample'?'示例数据':'我的数据'} · ${Object.entries(lists).map(([k,v])=>esc(k)+' '+v).join('、')}</span><button class="btn sm" id="goPre" style="margin-left:auto">查看初筛结果</button></div>`:'';
  $('#goPre')?.addEventListener('click',()=>showTab('p1'));
@@ -838,10 +838,11 @@ $('#clearOwn').addEventListener('click',()=>{if($('#clearOwn').dataset.c){['tca-
 
 /* ---------- M2 prescreen ---------- */
 const isTrial=r=>(r.lists||[r.list]).every(l=>TRIAL.includes(l));
-function tendPos(t){if(!t)return null;const it=String(t).split(/[、,，]/).map(s=>s.trim());const p=it.indexOf('家居生活');return p<0?null:p+1}
+const isHome=s=>/家居|居家|家庭用品|home|hogar/i.test(s);
+function tendPos(t){if(!t)return null;const it=String(t).split(/[、,，/;；|]/).map(s=>s.trim()).filter(Boolean);const p=it.findIndex(isHome);return p<0?null:p+1}
 function fitLevel(r){
- if(r.tend){const p=tendPos(r.tend);if(p===1)return['强','带货倾向首位是家居生活'];if(p===2)return['中','家居生活排在带货倾向第二'];return['弱',`带货倾向以「${r.tend}」为主，家居购买心智弱`]}
- if(String(r.cat||'').includes('家居'))return['中','达人分类为家居（无详情数据，按分类粗判）'];
+ if(r.tend){const p=tendPos(r.tend);const it=String(r.tend).split(/[、,，/;；|]/).map(s=>s.trim()).filter(Boolean);if(p===1)return['强',`带货倾向首位是家居（${it[0]}）`];if(p===2)return['中',`家居（${it[1]}）排在带货倾向第二`];if(p)return['弱',`家居排在带货倾向第 ${p} 位，购买心智偏弱`];return['弱',`带货倾向以「${it.slice(0,2).join('、')}」为主，没有家居`]}
+ if(isHome(String(r.cat||'')))return['中','达人分类为家居（无详情数据，按分类粗判）'];
  return['未知','无详情数据，契合度待补'];
 }
 function viewsOf(r){if(r.vids&&r.vids.length)return{v:quant(r.vids.map(x=>x[0]),.5),src:'近期中位'};if(r.v28!=null)return{v:r.v28,src:'28 天均播'};return{v:null,src:''}}
@@ -1003,7 +1004,7 @@ function openSheet(id,keep){
  ${r.bio?`<p class="small" style="margin:10px 0 0">“${esc(r.bio)}”</p>`:''}${flags}
  ${dim('c','内容',35,m.c??r.e.c[0],(mn||'')+'AI 依据：'+r.e.c[1],sl('c',35,v('c')))}
  ${dim('d','数据',25,r.raw.d,dReason)}
- ${dim('s','场景',20,m.s??(r.e.s[2]?null:r.e.s[0]),r.e.s[1],sl('s',20,m.s!=null?m.s:10))}
+ ${dim('s','场景',20,m.s??(r.e.s[2]?null:r.e.s[0]),r.e.s[1],sl('s',20,m.s!=null?m.s:r.e.s[0]))}
  ${dim('a','受众',20,m.a??r.e.a[0],r.e.a[1],sl('a',20,v('a')))}
  <label class="fld"><span>评论区质量</span><select id="mq">${['','真实','一般','可疑','刷量'].map(x=>`<option ${m.q===x?'selected':''} value="${x}">${x||'未查看'}</option>`).join('')}</select></label>
  <label class="fld"><span>备注（写“竞品”会触发 V8 淘汰）</span><textarea id="mn" style="min-height:56px">${esc(m.note||'')}</textarea></label>
@@ -1046,7 +1047,9 @@ addEventListener('claude:export',e=>{e.detail.setRows('#preTable',S.pre.map(r=>(
 const backup=()=>JSON.stringify({app:'tiktok-creator-agent',v:2,at:new Date().toISOString(),cfg,ownData:store.get('tca-data-own',[]),own:{manual:store.get('tca-manual-own',{}),track:store.get('tca-track-own',{}),lang:store.get('tca-lang-own',{})},sample:{manual:store.get('tca-manual-sample',{}),track:store.get('tca-track-sample',null),lang:store.get('tca-lang-sample',{})},products,pid,roi:store.get('tca-roi',null)});
 $('#bkOut').addEventListener('click',async()=>{const ok=await saveFile(`达人合作Agent备份-${iso(TODAY)}.json`,backup(),'application/json');$('#bkMsg').textContent=ok?'已导出':'导出失败，可用“复制备份内容”'});
 $('#bkCopy').addEventListener('click',e=>copyText(e.currentTarget,backup()));
-$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=JSON.parse(await f.text());if(b.app!=='tiktok-creator-agent')throw 0;if(b.cfg){cfg={...DEF,...b.cfg};saveCfg()}if(b.products?.length){products=b.products;pid=b.pid||products[0].id;saveProd();renderProd()}if(b.roi)store.set('tca-roi',b.roi);store.set('tca-data-own',b.ownData||[]);for(const ds of['own','sample'])for(const k of['manual','track','lang']){const v=b[ds]?.[k];if(v!=null)store.set(`tca-${k}-${ds}`,v)}syncCtl();switchDs(b.ownData?.length?'own':'sample');$('#bkMsg').textContent=`已恢复 ${md(b.at)} 的备份`}catch{$('#bkMsg').textContent='这不是本工具导出的备份文件'}});
+let pendingBk=null;
+function applyBk(b){if(b.cfg){cfg={...DEF,...b.cfg};saveCfg()}if(b.products?.length){products=b.products;pid=b.pid||products[0].id;saveProd();renderProd()}if(b.roi)store.set('tca-roi',b.roi);store.set('tca-data-own',b.ownData||[]);for(const ds of['own','sample'])for(const k of['manual','track','lang']){const v=b[ds]?.[k];if(v!=null)store.set(`tca-${k}-${ds}`,v)}syncCtl();switchDs(b.ownData?.length?'own':'sample');$('#bkMsg').textContent=`已恢复 ${md(b.at)} 的备份`}
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const txt=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result));fr.onerror=no;fr.readAsText(f,'utf-8')});const b=JSON.parse(txt);if(b.app!=='tiktok-creator-agent')throw 0;pendingBk=b;$('#bkMsg').innerHTML=`这份备份来自 ${esc(md(b.at))}，会覆盖当前的名单、打分、跟进记录和设置。建议先导出一份当前数据。<br><button class="btn sm" id="bkYes" style="margin-top:8px">确认恢复</button> <button class="btn grey sm" id="bkNo" style="margin-top:8px">取消</button>`;$('#bkYes').addEventListener('click',()=>{const x=pendingBk;pendingBk=null;applyBk(x)});$('#bkNo').addEventListener('click',()=>{pendingBk=null;$('#bkMsg').textContent='已取消'})}catch{$('#bkMsg').textContent='这不是本工具导出的备份文件'}});
 
 /* ---------- rules controls ---------- */
 const RULES=['maxFans','minViews','vetoViews','liveSess','pendDays','maxDays','quota'],WTS=['wc','wd','ws','wa','pri','ok','slots'];
@@ -1059,9 +1062,9 @@ $('#calOn').addEventListener('change',e=>{cfg.cal=e.target.checked;saveCfg();run
 $('#resetRules').addEventListener('click',()=>{cfg={...DEF};saveCfg();syncCtl();runAll()});
 
 /* ---------- M4 outreach ---------- */
-const PDEF={id:'p1',brand:'VTOPMART',cn:'双层可抽拉置物架',en:'2-Tier Pull-Out Under Sink Organizer',es:'Organizador de 2 niveles extraíble para debajo del fregadero',sen:'organizer',ses:'organizador',p1:19.99,p2:39.99,link:'',proof_en:"One of our creators' videos with this organizer reached over 8M views, so it really resonates with viewers.",proof_es:'Un video con este organizador superó los 8 millones de vistas, así que al público le encanta.',ba_en:'open the messy cabinet, then cut to the organized one (before/after)',ba_es:'abre el gabinete desordenado y luego muestra cómo queda ordenado (antes y después)',demo_en:'Pull the drawers out slowly so people see how smoothly they slide',demo_es:'Desliza los cajones despacio para que se vea lo fácil que se abren',best_en:'our best video simply showed the messy cabinet, then the pull-out drawers in action, and it went viral',best_es:'nuestro mejor video solo mostró el gabinete desordenado y luego los cajones extraíbles en acción, y se hizo viral',scene_cn:'水槽下柜子',scene_en:'under the sink',scene_es:'debajo del fregadero'};
+const PDEF={id:'p1',brand:'VTOPMART',cn:'双层可抽拉置物架',en:'2-Tier Pull-Out Under Sink Organizer',es:'Organizador de 2 niveles extraíble para debajo del fregadero',sen:'organizer',ses:'organizador',p1:19.99,p2:39.99,link:'',proof_en:"One of our creators' videos with this organizer reached over 8M views, so it really resonates with viewers.",proof_es:'Un video con este organizador superó los 8 millones de vistas, así que al público le encanta.',ba_en:'open the messy cabinet, then cut to the organized one (before/after)',ba_es:'abre el gabinete desordenado y luego muestra cómo queda ordenado (antes y después)',demo_en:'Pull the drawers out slowly so people see how smoothly they slide',demo_es:'Desliza los cajones despacio para que se vea lo fácil que se abren',best_en:'our best video simply showed the messy cabinet, then the pull-out drawers in action, and it went viral',best_es:'nuestro mejor video solo mostró el gabinete desordenado y luego los cajones extraíbles en acción, y se hizo viral',proof_src:'VTOPMART 该款置物架的达人合作视频（品牌方数据）',scene_cn:'水槽下柜子',scene_en:'under the sink',scene_es:'debajo del fregadero'};
 let products=store.get('tca-products',null)||[PDEF];
-products.forEach(x=>{if(x.id==='p1'){for(const k of['demo_en','demo_es','best_en','best_es'])if(/basket|canasta/i.test(x[k]||''))x[k]=PDEF[k];for(const k of['scene_cn','scene_en','scene_es'])if(x[k]==null)x[k]=PDEF[k]}});
+products.forEach(x=>{if(x.id==='p1'){if(x.proof_src==null)x.proof_src=PDEF.proof_src;for(const k of['demo_en','demo_es','best_en','best_es'])if(/basket|canasta/i.test(x[k]||''))x[k]=PDEF[k];for(const k of['scene_cn','scene_en','scene_es'])if(x[k]==null)x[k]=PDEF[k]}});
 const prodFor=id=>products.find(x=>x.id===track[id]?.pid)||P();
 const prodMiss=(pr,L)=>[!pr[L]&&(L==='es'?'西语名':'英文名'),!pr.p1&&'单件价格',!pr['scene_'+L]&&(L==='es'?'西语拍摄场景':'英文拍摄场景')].filter(Boolean);let pid=store.get('tca-pid',products[0].id);
 const P=()=>products.find(x=>x.id===pid)||products[0];
@@ -1110,15 +1113,16 @@ function renderMsg(){
  if(miss.length){$('#oOut').textContent=`产品“${pr.cn||pr.en||'未命名'}”还没填完整：缺${miss.join('、')}。\n去“产品设置”补齐后再生成话术。`;$('#oChecks').innerHTML='';S.msgBad=true;return}
  const tk=track[id],nN=(tk?.nudges||[]).length||(tk?.nudge?1:0);
  const tpl=oStage==='3'&&nN>=1?T3B[L]:T[L][oStage];
- const t=tpl.replace('{name}',shortName(r)).replace('{hook}',strip($('#oHook').value)).replace('{angle}',strip($('#oAngle').value)).replace('{focus}',strip($('#oFocus').value)).replace(/\{product\}/g,pr[L]).replace('{brand}',pr.brand).replace('{short}',pr['s'+L]||pr[L]).replace('{proof}',pr['proof_'+L]||'').replace('{ba}',f('ba')).replace('{demo}',f('demo')).replace('{best}',f('best')).replace('{deadline}',deadline(L,id)).replace('{order}',o?ORD[L].replace('{o}',o):'').replace('{prev}',fmtD(L,parseD(tk?.due))).replace('{over}',tk?.due?Math.max(0,dayDiff(parseD(tk.due),TODAY)):'a few').replace(/ \n/g,'\n');
+ const t=tpl.replace('{name}',shortName(r)).replace('{hook}',strip($('#oHook').value)).replace('{angle}',strip($('#oAngle').value)).replace('{focus}',strip($('#oFocus').value)).replace(/\{product\}/g,pr[L]).replace('{brand}',pr.brand).replace('{short}',pr['s'+L]||pr[L]).replace('{proof}',pr.proof_src?pr['proof_'+L]||'':'').replace('{ba}',f('ba')).replace('{demo}',f('demo')).replace('{best}',f('best')).replace('{deadline}',deadline(L,id)).replace('{order}',o?ORD[L].replace('{o}',o):'').replace('{prev}',fmtD(L,parseD(tk?.due))).replace('{over}',tk?.due?Math.max(0,dayDiff(parseD(tk.due),TODAY)):'a few').replace(/ \n/g,'\n');
  $('#oConcern').textContent=oStage==='3'&&nN>=2?`已经催过 ${nN} 次（最近 ${md(tk.nudges?.at(-1)||tk.nudge)}）：建议人工处理，例如联系达人的经纪人或邮箱，或直接停止合作。`:oStage==='3'&&nN===1?`第 2 次催拍：语气更直接，并说明超期后果（上次 ${md(tk.nudges?.[0]||tk.nudge)}）。`:$('#oConcern').dataset.base||'';
  $('#oOut').textContent=t;$('#oTiming').textContent=TIMING[oStage];checkMsg(t);
 }
 function checkMsg(t){
  const noOrd=(oStage==='2'||oStage==='3')&&!$('#oOrder').value.trim();
- const c=[...(noOrd?[[null,'⚠ 未填样品订单号：先在左侧填上，方便达人核对包裹']]:[]),[!/slot fee|flat fee|upfront fee|posting fee|placement fee|fixed fee|pay (you )?a fee|tarifa (de espacio|fija)|pago (fijo|por publicaci[oó]n|por adelantado)|cuota fija|坑位|保底|一口价/i.test(t),'没有提坑位费 / 固定费用'],[!/guarantee|guaranteed|promise (you )?(sales|orders)|garantiz|asegur(amos|o) (ventas|pedidos)|保证|保底销量/i.test(t),'没有承诺销量'],[oStage!=='1'||/10%/.test(t),'佣金口径为 10%'],[!/(1[1-9]|[2-9]\d)\s?%/.test(t),'没有承诺高于 10% 的定向佣金']];
+ const c=[...(noOrd?[[null,'⚠ 未填样品订单号：先在左侧填上，方便达人核对包裹']]:[]),[!/slot fee|flat fee|upfront fee|posting fee|placement fee|fixed fee|pay (you )?a fee|upfront payment|payment upfront|pay you \$?\d|\$\s?\d+\s*(per|for each|a|each)\s*(video|post)|per[- ]video fee|te pagamos \$?\d|pago por video|tarifa (de espacio|fija)|pago (fijo|por publicaci[oó]n|por adelantado)|cuota fija|坑位|保底|一口价/i.test(t),'没有提坑位费 / 固定费用'],[!/guarantee|guaranteed|promise (you )?(sales|orders)|garantiz|asegur(amos|o) (ventas|pedidos)|保证|保底销量/i.test(t),'没有承诺销量'],[oStage!=='1'||/10%/.test(t),'佣金口径为 10%'],[!/(1[1-9]|[2-9]\d)\s?%/.test(t),'没有承诺高于 10% 的定向佣金']];
+ const prS=prodFor($('#oCreator').value);if(oStage==='1'&&prS['proof_'+$('#oLang').value])c.push(prS.proof_src?[null,`引用案例来源：${prS.proof_src}`]:[null,'⚠ 参考爆款没填来源，已从话术中去掉']);
  S.msgBad=c.some(x=>x[0]===false);
- $('#oChecks').innerHTML=c.map(([ok,l])=>ok===null?`<li style="color:var(--orange)">${l}</li>`:`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${l}</li>`).join('');
+ $('#oChecks').innerHTML=c.map(([ok,l])=>ok===null?`<li style="color:var(--mute)">${esc(l)}</li>`:`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${l}</li>`).join('');
 }
 const setStage=s=>{oStage=String(s);$$('#oStage button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===oStage));renderMsg()};
 const nextStage=id=>{const t=track[id];if(!t)return 1;if(t.st==='已发布')return 4;if(t.st==='已到货'){const due=parseD(t.due);return(due&&TODAY>due)||t.rem?3:2}if(t.st==='已回复'||t.st==='已寄样')return 2;return 1};
@@ -1185,11 +1189,11 @@ $('#bMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#bCopy').addEventListener('click',e=>copyText(e.currentTarget,$('#bOut').textContent));
 const QS=[['Q1','前 3 秒出现乱 → 整齐的对比',0],['Q2','至少一次清楚的抽屉拉出镜头（≥ 2 秒）',0],['Q3','真实厨房或浴室柜',1],['Q4','产品清晰可见 ≥ 10 秒',0],['Q5','口播或字幕引导点击购物车',0],['Q6','视频已挂本产品链接',1],['Q7','已开商业内容披露，无夸大表述',1],['Q8','光线清楚，整理后画面不杂乱',0]];
 $('#qList').innerHTML=QS.map(([k,t,m])=>`<label class="q"><input type="checkbox" data-k="${k}" data-m="${m}"><span><b>${k}</b> ${t}${m?'<em>必过</em>':''}</span></label>`).join('');
-function verdict(){const b=$$('#qList input');const must=b.filter(x=>x.dataset.m==='1'),oth=b.filter(x=>x.dataset.m==='0');const n=oth.filter(x=>x.checked).length,mc=must.filter(x=>x.checked).length;const v=$('#qVerdict');if(!mc&&!n){v.style.background='var(--alt)';v.style.color='var(--mute)';v.textContent='收到视频后逐项勾选';return}const ok=mc===3&&n>=4;v.style.background=ok?'var(--alt)':'var(--alt)';v.style.color=ok?'var(--green)':'var(--red)';v.textContent=ok?`合格交付：必过 3/3，其余 ${n}/5，计入履约率`:`暂不合格：必过 ${mc}/3，其余 ${n}/5（需必过全过、其余 ≥ 4）`;$('#qAct').hidden=false;$('#qPass').hidden=!ok;$('#qFix').hidden=ok;if(ok){$('#qOut').hidden=true;$('#qCopy').hidden=true}}
+function verdict(){const b=$$('#qList input');const must=b.filter(x=>x.dataset.m==='1'),oth=b.filter(x=>x.dataset.m==='0');const n=oth.filter(x=>x.checked).length,mc=must.filter(x=>x.checked).length;const v=$('#qVerdict');if(!mc&&!n){v.style.background='var(--alt)';v.style.color='var(--mute)';v.textContent='收到视频后逐项勾选';$('#qAct').hidden=true;$('#qOut').hidden=true;return}const ok=mc===3&&n>=4;v.style.background=ok?'var(--alt)':'var(--alt)';v.style.color=ok?'var(--green)':'var(--red)';v.textContent=ok?`合格交付：必过 3/3，其余 ${n}/5，计入履约率`:`暂不合格：必过 ${mc}/3，其余 ${n}/5（需必过全过、其余 ≥ 4）`;$('#qAct').hidden=false;$('#qPass').hidden=!ok;$('#qFix').hidden=ok;if(ok){$('#qOut').hidden=true;$('#qCopy').hidden=true}}
 const QFIX={Q1:{en:'Please open with the before/after: show the messy {scene} in the first 3 seconds, then the organized result.',es:'Abre con el antes y después: muestra {scene} desordenado en los primeros 3 segundos y luego el resultado ordenado.'},Q2:{en:'Add one clear shot of the product in use for at least 2 seconds ({demo}).',es:'Agrega una toma clara del producto en uso de al menos 2 segundos ({demo}).'},Q3:{en:'Please film in your real kitchen or bathroom, not a staged set.',es:'Graba en tu cocina o baño real, no en un set preparado.'},Q4:{en:'Keep the product clearly visible for at least 10 seconds.',es:'Mantén el producto bien visible al menos 10 segundos.'},Q5:{en:'End with a voiceover or caption pointing viewers to the orange cart.',es:'Termina con voz o texto que invite a tocar el carrito naranja.'},Q6:{en:'Please link this product to the video in TikTok Shop.',es:'Vincula este producto al video en TikTok Shop.'},Q7:{en:'Please turn on the commercial content label and avoid claims like "guaranteed" or "the best".',es:'Activa la etiqueta de contenido comercial y evita frases como "garantizado" o "el mejor".'},Q8:{en:'Please reshoot with brighter lighting and a tidier final shot.',es:'Vuelve a grabar con más luz y una toma final más ordenada.'}};
-$('#qFix').addEventListener('click',()=>{const id=$('#bCreator').value,r=findR(id);if(!r)return;const L=bLang(),pr=prodFor(id);const miss=$$('#qList input').filter(x=>!x.checked).map(x=>QFIX[x.dataset.k][L].replace('{scene}',pr['scene_'+L]||'').replace('{demo}',(pr['demo_'+L]||'').toLowerCase()));const head=L==='es'?`¡Hola ${shortName(r)}! Gracias por el video 🙌 Antes de publicarlo, ¿podrías ajustar esto?`:`Hi ${shortName(r)}! Thanks so much for the video 🙌 Before it goes live, could you adjust a few things?`;const tail=L==='es'?'¡Con estos cambios queda perfecto! Avísame cuando esté listo.':"With these tweaks it'll be perfect! Let me know when it's ready.";$('#qOut').textContent=[head,'',...miss.map((x,i)=>`${i+1}. ${x}`),'',tail].join('\n');$('#qOut').hidden=false;$('#qCopy').hidden=false;const tk=track[id];if(tk){tk.qc={ok:false,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday()}});
+$('#qFix').addEventListener('click',()=>{const id=$('#bCreator').value,r=findR(id);if(!r)return;if(!$$('#qList input').some(x=>!x.checked))return;const L=bLang(),pr=prodFor(id);const miss=$$('#qList input').filter(x=>!x.checked).map(x=>QFIX[x.dataset.k][L].replace('{scene}',pr['scene_'+L]||'').replace('{demo}',(pr['demo_'+L]||'').toLowerCase()));const head=L==='es'?`¡Hola ${shortName(r)}! Gracias por el video 🙌 Antes de publicarlo, ¿podrías ajustar esto?`:`Hi ${shortName(r)}! Thanks so much for the video 🙌 Before it goes live, could you adjust a few things?`;const tail=L==='es'?'¡Con estos cambios queda perfecto! Avísame cuando esté listo.':"With these tweaks it'll be perfect! Let me know when it's ready.";$('#qOut').textContent=[head,'',...miss.map((x,i)=>`${i+1}. ${x}`),'',tail].join('\n');$('#qOut').hidden=false;$('#qCopy').hidden=false;const tk=track[id];if(tk){tk.qc={ok:false,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday()}});
 $('#qCopy').addEventListener('click',e=>copyText(e.currentTarget,$('#qOut').textContent));
-$('#qPass').addEventListener('click',e=>{const id=$('#bCreator').value,tk=track[id];if(!tk){e.currentTarget.textContent='这位达人不在看板里';return}tk.qc={ok:true,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday();e.currentTarget.textContent='已记到看板'});
+$('#qPass').addEventListener('click',e=>{const bx=$$('#qList input');if(!(bx.filter(x=>x.dataset.m==='1').every(x=>x.checked)&&bx.filter(x=>x.dataset.m==='0'&&x.checked).length>=4))return;const id=$('#bCreator').value,tk=track[id];if(!tk){e.currentTarget.textContent='这位达人不在看板里';return}tk.qc={ok:true,d:iso(TODAY)};delete tk.demo;saveTrack();renderToday();e.currentTarget.textContent='已记到看板'});
 $('#qList').addEventListener('change',verdict);verdict();
 
 /* ---------- M6 review ---------- */
@@ -1279,7 +1283,7 @@ const bd=$('#bDrop');['dragenter','dragover'].forEach(x=>bd.addEventListener(x,e
 $('#bCopyCsv').addEventListener('click',e=>copyText(e.currentTarget,S.batch?csv([['达人','视频数','播放','点击率','下单率','订单','GMV','投入','ROI','主要问题','续约建议'],...S.batch.rows.map(r=>[r.name,r.n,r.V,r.ctr==null?'':(r.ctr*100).toFixed(2)+'%',r.cvr==null?'':(r.cvr*100).toFixed(1)+'%',r.O,r.G.toFixed(2),r.inv.toFixed(2),r.roi==null?'':r.roi.toFixed(2),r.top,r.tier])]):''));
 
 /* ---------- products ---------- */
-const PF=[['brand','品牌'],['cn','中文名'],['en','英文名'],['es','西语名'],['sen','英文简称（例如 organizer）'],['ses','西语简称'],['p1','单件价格（$）','number'],['p2','两件装价格（$，没有可留空）','number'],['link','商品链接','url'],['proof_en','参考爆款一句话（英，可留空）','area'],['proof_es','参考爆款一句话（西，可留空）','area'],['ba_en','Before/After 拍法（英）','area'],['ba_es','Before/After 拍法（西）','area'],['demo_en','使用演示要点（英）','area'],['demo_es','使用演示要点（西）','area'],['best_en','最佳视频参考（英，催拍用）','area'],['best_es','最佳视频参考（西，催拍用）','area'],['scene_cn','拍摄场景（中，例如 水槽下柜子）'],['scene_en','拍摄场景（英，例如 under the sink）'],['scene_es','拍摄场景（西，例如 debajo del fregadero）']];
+const PF=[['brand','品牌'],['cn','中文名'],['en','英文名'],['es','西语名'],['sen','英文简称（例如 organizer）'],['ses','西语简称'],['p1','单件价格（$）','number'],['p2','两件装价格（$，没有可留空）','number'],['link','商品链接','url'],['proof_en','参考爆款一句话（英，可留空）','area'],['proof_src','参考爆款的来源（必填，否则不写进话术）'],['proof_es','参考爆款一句话（西，可留空）','area'],['ba_en','Before/After 拍法（英）','area'],['ba_es','Before/After 拍法（西）','area'],['demo_en','使用演示要点（英）','area'],['demo_es','使用演示要点（西）','area'],['best_en','最佳视频参考（英，催拍用）','area'],['best_es','最佳视频参考（西，催拍用）','area'],['scene_cn','拍摄场景（中，例如 水槽下柜子）'],['scene_en','拍摄场景（英，例如 under the sink）'],['scene_es','拍摄场景（西，例如 debajo del fregadero）']];
 function renderProd(){
  $('#pSel').innerHTML=products.map(x=>`<option value="${esc(x.id)}" ${x.id===P().id?'selected':''}>${esc(x.cn||x.en||'未命名产品')}</option>`).join('');
  $('#pDel').disabled=products.length<2;
@@ -1302,7 +1306,8 @@ function tasks(){
   if(t.st==='已到货'){const arr=d('已到货'),due=parseD(t.due)||(arr&&addD(arr,7));if(due&&T0>due){const ov=dayDiff(due,T0),nd=parseD(t.nudge);if(!nd||dayDiff(nd,T0)>=3)out.push({id,name:t.name,k:'催拍',c:'#e5484d',note:`超过约定日期 ${ov} 天未发布${ov>OVER?'，可考虑停止合作':''}`,late:true,go:()=>goOut(id,3)})}else if(!t.rem)out.push({id,name:t.name,k:'到货提醒',c:'#0071e3',note:`${md(t.d['已到货'])}到货，发拍摄要点`,go:()=>goOut(id,2)})}
   if(t.st==='已发布'){const p=d('已发布');const sp=parseD(t.spark);if(p&&!t.sparkGot&&dayDiff(p,T0)<=14&&(!sp||dayDiff(sp,T0)>=3))out.push({id,name:t.name,k:'要 Spark Code',c:'#5e5ce6',note:sp?`${dayDiff(sp,T0)} 天前要过，还没收到，再提醒一次；收到后在看板勾选`:'发布后索要投流授权码，收到后在看板勾选',go:()=>goOut(id,4)});if(p&&!t.reviewed&&dayDiff(p,T0)>=7)out.push({id,name:t.name,k:'待复盘',c:'#30b0c7',note:`发布满 ${dayDiff(p,T0)} 天`,go:()=>goReview(id)})}
  }
- (S.batch?.rows||[]).forEach(r=>{const tk=r.tid&&track[r.tid];if(tk&&r.tier==='长期合作'&&!tk.renewDone)out.push({id:r.tid,name:tk.name,k:'续约',c:'#1d8f4e',note:'复盘结论长期合作：申请定向佣金（需运营确认）、Spark Code 投流、寄新品',done:()=>{tk.renewDone=iso(TODAY);delete tk.demo;saveTrack();renderToday()},btn:'已处理'})});
+ const RN={'长期合作':'申请定向佣金（需运营确认）、Spark Code 投流、寄新品','共创再试':'按诊断改 Brief，再约一条视频','共创再试（最后一次）':'按诊断改 Brief，最后再约一条；仍未改善就停止合作','停止合作':'告知达人本轮合作结束，不再寄样'};
+ (S.batch?.rows||[]).forEach(r=>{const tk=r.tid&&track[r.tid];if(tk&&RN[r.tier]&&!tk.renewDone)out.push({id:r.tid,name:tk.name,k:'续约',c:'#1d8f4e',note:`复盘结论${r.tier}：${RN[r.tier]}`,done:()=>{tk.renewDone=iso(TODAY);delete tk.demo;saveTrack();renderToday()},btn:'已处理'})});
  const q=S.res.filter(r=>r.tier==='待确认').length;if(q)out.push({id:'',name:`${q} 位达人`,k:'待确认',c:'#8e8e93',note:'按 AI 排序看视频、人工打分；确认后才能进建联清单',go:()=>{showTab('p2');goTab('p2')},btn:'去确认'});
  const pr={'催拍':0,'未回复':1,'到货提醒':2,'要 Spark Code':3,'待复盘':4,'续约':5,'待建联':6,'待确认':7};
  return out.sort((a,b)=>pr[a.k]-pr[b.k]);
@@ -1314,11 +1319,11 @@ function renderToday(){
  $('#todo').innerHTML=TASKS.length?TASKS.map((t,i)=>`<div class="task"><div class="ic" style="background:var(--soft);color:var(--ink)">${esc(t.k[0])}</div><div><b>${esc(t.name)} · ${esc(t.k)}</b><small class="${t.late?'late':''}">${esc(t.note)}</small></div><button class="btn sm${t.done?' grey':''}" data-i="${i}">${t.btn||'去处理'}</button></div>`).join(''):'<p class="empty">今天没有待办。人工确认达人后，建联清单会出现在这里。</p>';
  const dot=$('#todoDot');dot.textContent=TASKS.length||'';dot.classList.toggle('need',TASKS.length>0);updBanner();
  const ids=Object.keys(track),T=Object.values(track);
- const contacted=T.filter(t=>t.d?.['已回复']||(t.d?.['已建联']&&dayDiff(parseD(t.d['已建联']),TODAY)>=3)).length,waitR=T.length-contacted,replied=T.filter(t=>t.d?.['已回复']).length,shipped=T.filter(t=>t.d?.['已寄样']).length,pub=T.filter(t=>t.d?.['已发布']).length;
+ const contacted=T.filter(t=>t.d?.['已回复']||(t.d?.['已建联']&&dayDiff(parseD(t.d['已建联']),TODAY)>=3)).length,waitR=T.length-contacted,replied=T.filter(t=>t.d?.['已回复']).length,shipped=T.filter(t=>t.d?.['已寄样']&&(t.d?.['已发布']||(t.due&&parseD(t.due)<TODAY))).length,pub=T.filter(t=>t.d?.['已发布']).length;
  const gap=(a,b)=>{const xs=T.map(t=>[parseD(t.d?.[a]),parseD(t.d?.[b])]).filter(([x,y])=>x&&y).map(([x,y])=>dayDiff(x,y));return xs.length?(xs.reduce((s,v)=>s+v,0)/xs.length).toFixed(1):'—'};
  const pubs=T.filter(t=>t.d?.['已发布']&&t.due);const ontime=pubs.filter(t=>t.d['已发布']<=t.due).length;
- $('#rates').innerHTML=[['跟进中',T.filter(t=>t.st!=='已停止').length,'位达人'],['回复率',contacted?pct(replied/contacted,0):'—',`${replied} / ${contacted} 已建联满 3 天${waitR?`，${waitR} 位等待回复`:''}`],['履约率',shipped?pct(pub/shipped,0):'—',`${pub} / ${shipped} 已寄样发布`],['按时发布',pubs.length?pct(ontime/pubs.length,0):'—',`${ontime} / ${pubs.length} 在约定日前`],['平均回复',gap('已建联','已回复'),'天（建联 → 回复）'],['到货 → 发布',gap('已到货','已发布'),'天（平均）']].map(([k,v,s])=>`<div><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
- const eff={};T.forEach(x=>{const k=x.v||'未记录',l=x.lang==='es'?'es':'en';(eff[k]??={en:[0,0],es:[0,0]});eff[k][l][0]++;if(x.d?.['已回复'])eff[k][l][1]++});
+ $('#rates').innerHTML=[['跟进中',T.filter(t=>t.st!=='已停止').length,'位达人'],['回复率',contacted?pct(replied/contacted,0):'—',`${replied} / ${contacted} 已建联满 3 天${waitR?`，${waitR} 位等待回复`:''}`],['履约率',shipped?pct(pub/shipped,0):'—',`${pub} / ${shipped} 已到约定日`],['按时发布',pubs.length?pct(ontime/pubs.length,0):'—',`${ontime} / ${pubs.length} 在约定日前`],['平均回复',gap('已建联','已回复'),'天（建联 → 回复）'],['到货 → 发布',gap('已到货','已发布'),'天（平均）']].map(([k,v,s])=>`<div><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
+ const eff={};T.filter(x=>x.d?.['已回复']||(x.d?.['已建联']&&dayDiff(parseD(x.d['已建联']),TODAY)>=3)).forEach(x=>{const k=x.v||'未记录',l=x.lang==='es'?'es':'en';(eff[k]??={en:[0,0],es:[0,0]});eff[k][l][0]++;if(x.d?.['已回复'])eff[k][l][1]++});
  const cell=([n,m])=>n?`${m}/${n}（${pct(m/n,0)}）`:'—';
  $('#effTable tbody').innerHTML=Object.keys(eff).length?Object.entries(eff).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${cell(v.en)}</td><td class="num">${cell(v.es)}</td><td class="num"><b>${cell([v.en[0]+v.es[0],v.en[1]+v.es[1]])}</b></td></tr>`).join('')+(T.length<10?'<tr><td colspan="4" class="tiny">样本少于 10 条，先作参考</td></tr>':''):'<tr><td colspan="4" class="empty">还没有发出的建联话术</td></tr>';
  const demo=T.some(t=>t.demo);
@@ -1408,7 +1413,7 @@ async function playDemo(){
 $('#dGo').addEventListener('click',playDemo);
 function renderAbout(){const D=DEMO;if(!D)return;
  $('#fn1').textContent=D.total;$('#fn2').textContent=D.cnt['进入复筛']||0;$('#fn3').textContent=D.conf;$('#fn4').textContent=D.track;$('#fnH').textContent=`从 ${D.total} 位到 ${D.track} 位。`;
- const c=D.cal;$('#tline').innerHTML=[['V1 · 规则初筛',`先用规则把名单从 ${D.total} 位缩到 ${D.cnt['进入复筛']||0} 位`,'','按播放、活跃度、品类契合度过滤，每条淘汰都写明原因。'],['V2 · 人工校准','<b>发现：</b>人工看完视频后，AI 打分普遍偏乐观。',c?`${c.est.toFixed(1)} → ${c.man.toFixed(1)}`:'','因此把 AI 分数降为“排序参考”，加入人工确认环节，并用偏差修正待确认达人的排序。'],['V8 · 竞品拦截','<b>发现：</b>人工识别出竞品品牌的矩阵号混在名单里。','',`写成规则 V8，前移到初筛自动淘汰；示例名单里拦下 ${D.v8} 个。`],['双语话术',`<b>发现：</b>复筛候选中 ${D.es}% 的简介使用西班牙语。`,'','话术、拍摄 Brief 和修改意见都增加西语版本，并按语言分开统计回复率。']].map(([k,h,big,p])=>`<div><small>${k}</small><h3>${h}</h3>${big?`<div class="bn">${big}</div>`:''}<p>${p}</p></div>`).join('')}
+ const c=D.cal;$('#tline').innerHTML=[['第 1 版 · 规则初筛',`先用规则把名单从 ${D.total} 位缩到 ${D.cnt['进入复筛']||0} 位`,'','按播放、活跃度、品类契合度过滤，每条淘汰都写明原因。'],['第 2 版 · 人工校准','<b>发现：</b>人工看完视频后，AI 打分普遍偏乐观。',c?`${c.est.toFixed(1)} → ${c.man.toFixed(1)}`:'','因此把 AI 分数降为“排序参考”，加入人工确认环节，并用偏差修正待确认达人的排序。'],['第 3 版 · 竞品拦截','<b>发现：</b>人工识别出竞品品牌的矩阵号混在名单里。','',`写成规则 V8，前移到初筛自动淘汰；示例名单里拦下 ${D.v8} 个。`],['第 4 版 · 双语话术',`<b>发现：</b>复筛候选中 ${D.es}% 的简介使用西班牙语。`,'','话术、拍摄 Brief 和修改意见都增加西语版本，并按语言分开统计回复率。']].map(([k,h,big,p])=>`<div><small>${k}</small><h3>${h}</h3>${big?`<div class="bn">${big}</div>`:''}<p>${p}</p></div>`).join('')}
 /* ---------- routing & motion ---------- */
 let tourSeen=store.get('tca-tour',false);
 function route(){const h=location.hash.slice(1);const v=h==='app'?'app':h==='about'?'about':'home';
@@ -1421,11 +1426,12 @@ let IO=null;function obs(){if(!('IntersectionObserver' in window)){$$('.fade').f
 const TOUR=[['每个分数都有理由','点开任意一位达人，会列出 Agent 在四个维度上的打分依据。你可以据此决定是否认同这个排序。',()=>wide()?$('#rsDetail'):$('#resCards tr[data-id]')],['规则由你定','拖动权重滑块，候选排序实时变化。分数线、名额和 AI 校准也在这里。',()=>$('#wc').closest('.box')],['关键决定由你做','勾选确认后才进入建联；话术只生成草稿，不会自动发送。',()=>$('#appBanner')]];
 let tI=0,tEl=null;
 function startTour(){tourSeen=true;store.set('tca-tour',true);if(location.hash!=='#app')location.hash='app';showTab('p2');const first=[...S.res].filter(r=>r.conf).sort((a,b)=>b.total-a.total)[0]||S.res[0];if(first&&wide())openSheet(first.id);tI=0;$('#tour').hidden=false;tourStep()}
-function tourStep(){tEl?.classList.remove('tHi');const[h,p,g]=TOUR[tI];tEl=g();if(!tEl){endTour();return}if(wide())tEl.scrollIntoView({block:'center'});else scrollTo({top:tEl.getBoundingClientRect().top+scrollY-130,behavior:'instant'});tEl.classList.add('tHi');$('#tK').textContent=`快速导览 · ${tI+1} / ${TOUR.length}`;$('#tH').textContent=h;$('#tP').textContent=p;$('#tNext').textContent=tI===TOUR.length-1?'开始使用':'下一步';
- requestAnimationFrame(()=>{const r=tEl.getBoundingClientRect(),pp=$('#tPop'),w=pp.offsetWidth,hh=pp.offsetHeight;let x=r.left-w-16,y=Math.max(64,Math.min(r.top,innerHeight-hh-16));if(!wide()){pp.style.left='16px';pp.style.top=(innerHeight-hh-16)+'px';$('#tNext').focus();return}if(x<16){x=Math.max(16,Math.min(r.left,innerWidth-w-16));y=r.bottom+12;if(y+hh>innerHeight-16)y=Math.max(64,r.top-hh-12)}pp.style.left=x+'px';pp.style.top=y+'px';$('#tNext').focus()})}
+function tourStep(){tEl?.classList.remove('tHi');const[h,p,g]=TOUR[tI];tEl=g();if(!tEl){endTour();return}if(wide())tEl.scrollIntoView({block:'center',behavior:'instant'});else scrollTo({top:tEl.getBoundingClientRect().top+scrollY-130,behavior:'instant'});tEl.classList.add('tHi');$('#tK').textContent=`快速导览 · ${tI+1} / ${TOUR.length}`;$('#tH').textContent=h;$('#tP').textContent=p;$('#tNext').textContent=tI===TOUR.length-1?'开始使用':'下一步';
+ requestAnimationFrame(()=>{const r=tEl.getBoundingClientRect(),pp=$('#tPop'),w=pp.offsetWidth,hh=pp.offsetHeight;let x=r.left-w-16,y=Math.max(64,Math.min(r.top,innerHeight-hh-16));if(!wide()){pp.style.left='16px';pp.style.top=(innerHeight-hh-16)+'px';$('#tNext').focus();return}if(x<16){x=Math.max(16,Math.min(r.left,innerWidth-w-16));y=r.bottom+12;if(y+hh>innerHeight-16)y=Math.max(64,r.top-hh-12)}x=Math.max(16,Math.min(x,innerWidth-w-16));y=Math.max(64,Math.min(y,innerHeight-hh-16));pp.style.left=x+'px';pp.style.top=y+'px';$('#tNext').focus()})}
 function endTour(){tEl?.classList.remove('tHi');$('#tour').hidden=true}
 $('#tNext').addEventListener('click',()=>{if(++tI>=TOUR.length)endTour();else tourStep()});
-$('#tSkip').addEventListener('click',endTour);
+$('#tSkip').addEventListener('click',endTour);$('#tX').addEventListener('click',endTour);
+document.addEventListener('pointerdown',e=>{if(!$('#tour').hidden&&!e.target.closest('#tPop')){endTour()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tour').hidden)endTour()});
 $('#sideTour').addEventListener('click',startTour);
 $('#sideBk').addEventListener('click',()=>{showTab('p6');$('#bkOut').click()});
@@ -1434,7 +1440,7 @@ $('#wReset').addEventListener('click',()=>{Object.assign(cfg,{wc:DEF.wc,wd:DEF.w
 addEventListener('resize',()=>{if(wide()&&bg.classList.contains('on')&&S.sel){closeSheet();openSheet(S.sel,true)}});
 /* ---------- run ---------- */
 function runRes(){rescreen();renderRes();renderPhone();fillOutreach();fillBrief();renderToday();renderFindings()}
-function runAll(){prescreen();renderPre();runRes()}
+function runAll(){prescreen();renderPre();runRes();if(S.ds==='sample')$('#dsNote').textContent=`项目实际采集的美区达人（去重后 ${S.data.length} 位）：竞品名单含 FastMoss 详情与 TikTok 近期播放，${S.res.filter(r=>r.conf).length} 位有人工确认打分。仅显示昵称，不附账号链接。`}
 syncCtl();
 const last=store.get('tca-ds','sample');
 switchDs('sample');DEMO=snap();
