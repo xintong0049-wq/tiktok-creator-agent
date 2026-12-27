@@ -1504,25 +1504,43 @@ function snap(){
 let DEMO=null,SCTX=null,PS=[];const DCACHE={};
 const DESC_EN={nessrose05:'Kitchen & bath demos',mary_pradera:'Spanish, kitchen',thecrazygoatshop:'Spanish reviews',kaeli_morris:'Lifestyle vlogs'};
 function demoMsg(L){const pz=SAMPLE.outreach.nessrose05,g=GEN[L],st=s=>s.trim().replace(/[.。!！]+$/,'');return T[L][1].replace(/ \n/g,'\n').replace('{name}','Vanessa').replace('{hook}',st(pz['hook_'+L]||g.hook)).replace('{angle}',st(pz['angle_'+L]||g.angle)).replace(/\{product\}/g,PDEF[L]).replace('{brand}',PDEF.brand).replace('{proof}',PDEF['proof_'+L])}
-/* step 0: preset tags -> rule params (no free-text parsing) */
+/* step 0: preset tags -> rule params (no free-text parsing).
+   All values come from DEF (the workbench's “恢复默认规则” config), so the default selection equals the workbench defaults.
+   Only “中小达人” adds a stricter cap than DEF; switching a tag off relaxes that one rule. */
+const SMALL_CAP=100000;
+const fansTxt=n=>LANG==='en'?(n>=1e6?n/1e6+'M':n/1e3+'K'):(n>=1e4?n/1e4+' 万':String(n));
 const TAGS=[
- {k:'home',zh:'家居收纳 · 美区',en:'Home storage · US',on:{},off:{anyCat:true},sz:'美区家居收纳达人',se:'US home-organization creators',oz:'美区达人，品类不限',oe:'US creators, any category',pz:'品类：家居（按带货倾向）',pe:'Category: home (by sales mix)',qz:'品类：不限',qe:'Category: any'},
- {k:'lang',zh:'英语 / 西语',en:'EN / ES',on:{},off:{},sz:'英语或西语都行',se:'English or Spanish',oz:'只要英语',oe:'English only',pz:'语言：EN / ES',pe:'Language: EN / ES',qz:'语言：EN',qe:'Language: EN'},
- {k:'small',zh:'中小达人 · 10 万粉以内',en:'Under 100K',on:{maxFans:100000},off:{maxFans:1000000},sz:'粉丝 10 万以内',se:'under 100K followers',pz:'粉丝上限 10 万',pe:'Followers ≤ 100K',qz:'粉丝上限 100 万',qe:'Followers ≤ 1M'},
- {k:'comp',zh:'排除竞品号',en:'No competitor accounts',on:{brands:'uforu'},off:{brands:''},sz:'排除竞品品牌号',se:'no competitor brand accounts',pz:'规则 V8：竞品品牌号',pe:'Rule V8: competitor brands'},
- {k:'views',zh:'看播放不看粉丝',en:'Views over followers',on:{minViews:500},off:{minViews:0},sz:'看播放，不看粉丝',se:'judged by views, not followers',pz:'播放中位数 ≥ 500',pe:'Median views ≥ 500'},
- {k:'active',zh:'只要近 30 天活跃',en:'Active in last 30 days',on:{pendDays:30},off:{pendDays:90},sz:'近 30 天有更新',se:'posted in the last 30 days',pz:'30 天未更新 → 待复核',pe:'No post in 30 days → review'}];
-let SEL=new Set(['home','lang','small','comp','views']);
-const demoCfg=sel=>{const c={...DEF};TAGS.forEach(g=>Object.assign(c,sel.has(g.k)?g.on:g.off));return c};
+ {k:'home',zh:'家居收纳 · 美区',en:'Home storage · US',on:()=>({}),off:()=>({anyCat:true}),
+  s:o=>o?tx('美区家居收纳达人','US home-organization creators'):tx('美区达人，品类不限','US creators in any category'),
+  p:o=>o?tx('品类：家居（按带货倾向）','Category: home (by sales mix)'):tx('品类：不限','Category: any')},
+ {k:'lang',zh:'英语 / 西语',en:'EN / ES',on:()=>({}),off:()=>({}),
+  s:o=>o?tx('英语或西语都行','English or Spanish'):'',
+  p:o=>o?tx('话术：EN / ES 两版','Messages: EN and ES'):tx('话术：EN','Messages: EN')},
+ {k:'small',zh:'中小达人 · 10 万粉以内',en:'Under 100K',on:()=>({maxFans:SMALL_CAP}),off:()=>({maxFans:DEF.maxFans}),
+  s:o=>o?tx(`粉丝 ${fansTxt(SMALL_CAP)}以内`,`under ${fansTxt(SMALL_CAP)} followers`):'',
+  p:o=>tx(`粉丝上限 ${fansTxt(o?SMALL_CAP:DEF.maxFans)}`,`Follower cap ${fansTxt(o?SMALL_CAP:DEF.maxFans)}`)},
+ {k:'comp',zh:'排除竞品号',en:'No competitor accounts',on:()=>({brands:DEF.brands}),off:()=>({brands:''}),
+  s:o=>o?tx('排除竞品品牌号','no competitor brand accounts'):'',
+  p:o=>o?tx(`规则 V8：竞品词 ${DEF.brands}`,`Rule V8: competitor word “${DEF.brands}”`):tx('竞品关键词：不启用','Competitor words: off')},
+ {k:'views',zh:'看播放不看粉丝',en:'Views over followers',on:()=>({minViews:DEF.minViews}),off:()=>({minViews:0}),
+  s:o=>o?tx('看近期播放不看粉丝','judged by recent views, not followers'):'',
+  p:o=>o?tx(`播放中位数 ≥ ${DEF.minViews}`,`Median views ≥ ${DEF.minViews}`):tx('播放门槛：不设','No view threshold')},
+ {k:'active',zh:`只要近 ${DEF.pendDays} 天活跃`,en:`Active in last ${DEF.pendDays} days`,on:()=>({pendDays:DEF.pendDays}),off:()=>({pendDays:DEF.maxDays}),
+  s:o=>o?tx(`近 ${DEF.pendDays} 天有更新`,`posted in the last ${DEF.pendDays} days`):'',
+  p:o=>o?tx(`${DEF.pendDays} 天未更新 → 待复核`,`No post in ${DEF.pendDays} days → review`):tx(`活跃度：只按 ${DEF.maxDays} 天淘汰线`,`Activity: only the ${DEF.maxDays}-day cut`)}];
+const SENT_ORDER=['home','lang','small','views','active','comp'];
+const BASE_PV=()=>[tx(`播放 < ${DEF.vetoViews} 淘汰`,`Views < ${DEF.vetoViews} removed`),tx(`${DEF.maxDays} 天未更新淘汰`,`No post in ${DEF.maxDays} days removed`),tx(`直播 ≥ ${DEF.liveSess} 场 → 待复核`,`≥ ${DEF.liveSess} live streams → review`)];
+let SEL=new Set(['home','views','active','comp']);
+const demoCfg=sel=>{const c={...DEF};TAGS.forEach(g=>Object.assign(c,sel.has(g.k)?g.on():g.off()));return c};
 function demoFor(sel){const k=[...sel].sort().join('|');if(DCACHE[k])return DCACHE[k];if(!SCTX)return DEMO;
  const sv={cfg,data:S.data,manual,track,pre:S.pre,res:S.res,calB:S.calB,slotsLeft:S.slotsLeft,ds:S.ds};
  try{cfg=demoCfg(sel);S.data=SCTX.data;manual=SCTX.manual;track=SCTX.track;S.ds='sample';prescreen();rescreen();DCACHE[k]=snap()}
  finally{cfg=sv.cfg;S.data=sv.data;manual=sv.manual;track=sv.track;S.pre=sv.pre;S.res=sv.res;S.calB=sv.calB;S.slotsLeft=sv.slotsLeft;S.ds=sv.ds}
  return DCACHE[k]}
 function renderD0(){
- const parts=TAGS.map(g=>SEL.has(g.k)?tx(g.sz,g.se):(g.oz?tx(g.oz,g.oe):'')).filter(Boolean);
- const sentence=parts.length?parts.join(tx('，',', ')):tx('（还没选条件：将按最宽松的规则跑）','(No filters picked: runs with the loosest rules)');
- const pv=TAGS.map(g=>SEL.has(g.k)?tx(g.pz,g.pe):(g.qz?tx(g.qz,g.qe):'')).filter(Boolean);
+ const G=k=>TAGS.find(g=>g.k===k);const parts=SENT_ORDER.map(k=>G(k).s(SEL.has(k))).filter(Boolean);
+ const sentence=parts.join(tx('，',', '))+tx('。','.');
+ const pv=[...['home','small','views','active','comp','lang'].map(k=>G(k).p(SEL.has(k))),...BASE_PV()];
  $('#dBody').innerHTML=`<div class="d0"><h3>${tx('一句话告诉 Agent，你要找什么样的达人','Tell the agent who you’re looking for')}</h3><p class="d0s">${tx('选几个条件，Agent 会换成对应的筛选规则，再跑完四步。','Pick a few filters. The agent turns them into screening rules and runs all four steps.')}</p>
  <div class="d0box"><div class="d0txt" id="d0Txt" role="textbox" aria-readonly="true" aria-describedby="d0Note" aria-label="${tx('需求描述（由所选条件自动生成）','Request (built from the selected filters)')}">${esc(sentence)}</div><div class="d0row"><span id="d0Note">${tx('预设条件 · 在浏览器本地运行 · 无需登录','Preset filters · runs in your browser · no sign-up')}</span><button class="btn" id="dGo">▶ ${tx('按这个条件跑一遍','Run with these filters')}</button></div></div>
  <div class="d0tags" id="d0Tags">${TAGS.map(g=>`<button type="button" data-k="${g.k}" aria-pressed="${SEL.has(g.k)}">${tx(g.zh,g.en)}</button>`).join('')}<a href="#app" id="d0Custom">+ ${tx('自定义规则','Custom rules')}</a></div>
