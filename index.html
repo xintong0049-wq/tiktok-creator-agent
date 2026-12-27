@@ -54,7 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 body.home .nav{background:rgba(22,22,23,.72);border-color:rgba(255,255,255,.1);color:#f5f5f7}
 .nav .in{max-width:1120px;margin:0 auto;padding:0 max(5vw,16px);display:flex;align-items:center;gap:6px;height:48px}
 .nav .brand{font-weight:600;font-size:15px;margin-right:auto;color:inherit;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:9px}
-.nav .logo{width:24px;height:24px;flex:none;display:block}
+.nav .logo{width:22px;height:22px;flex:none;display:block}
 .lsw{display:inline-flex;margin-left:8px;border:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.18));border-radius:980px;padding:2px}
 .lsw button{border:0;background:none;color:inherit;opacity:.7;font-size:12px;font-weight:600;border-radius:980px;padding:3px 10px;cursor:pointer;min-height:24px}
 .lsw button[aria-pressed=true]{opacity:1;background:light-dark(#1d1d1f,#f5f5f7);color:light-dark(#fff,#1d1d1f)}
@@ -67,7 +67,7 @@ body.home .lsw{border-color:rgba(255,255,255,.18)}body.home .lsw button[aria-pre
 .split+div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
 </style>
 <nav class="nav"><div class="in">
-<a class="brand" href="#" aria-label="达人合作 Agent"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1.4"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#0060c7"/></linearGradient></defs><rect width="24" height="24" rx="7" fill="url(#lg)"/><path d="M5 7.5h14M8.75 12.25h6.5M10.6 17h2.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span class="bt" data-en="Creator Affiliate Agent">达人合作 Agent</span></a>
+<a class="brand" href="#" aria-label="达人合作 Agent"><svg class="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L21.2 21h-4.4L12 10.6 7.2 21H2.8z"/><circle cx="12" cy="17.6" r="2.2"/></svg><span class="bt" data-en="Creator Affiliate Agent">达人合作 Agent</span></a>
 <div class="links"><a href="#" data-v="home" data-en="Try it">体验</a><a href="#app" data-v="app" data-en="Workbench">工作台</a><a href="#about" data-v="about" data-en="About">项目说明</a></div>
 <div class="lsw" role="group" aria-label="语言 / Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 </div></nav>
@@ -159,7 +159,7 @@ body.home .lsw{border-color:rgba(255,255,255,.18)}body.home .lsw button[aria-pre
 <div class="htags"><span class="htag"><i></i>US · Home &amp; Storage</span><span class="htag">TikTok Shop · Creator Affiliate</span></div>
 <h1 data-en="Creator Affiliate <span class=&quot;grad&quot;>Agent</span>">达人合作 <span class="grad">Agent</span></h1>
 <p class="sub" data-en="Import a creator list. The agent screens it.<br>You make the final call.">导入名单，筛选交给 Agent。<br>最终决定，仍由你来做。</p>
-<div class="hstats"><div><b id="hs1">145</b><span data-en="real US creators collected">位真实采集的美区达人</span></div><div><b>6</b><span data-en="modules, one pipeline">个模块，一条流水线</span></div><div><b id="hs3">—</b><span data-en="creators reviewed by hand">位达人人工逐条校准</span></div><div><b>EN · ES</b><span data-en="bilingual outreach &amp; briefs">双语话术与 Brief</span></div></div>
+<div class="hstats"><div><b id="hs1">145</b><span data-en="real US creators collected">位真实采集的美区达人</span></div><div><b>6</b><span data-en="modules, one pipeline">个模块，一条流水线</span></div><div><b id="hs3">—</b><span data-en="creators scored by hand after watching">位达人人工看完视频打分</span></div><div><b>EN · ES</b><span data-en="bilingual outreach &amp; briefs">双语话术与 Brief</span></div></div>
 <div class="demo" id="demo" aria-live="polite">
 <div class="dtop"><ol class="dsteps" id="dSteps"><li data-s="0" class="on"><i>0</i><span data-en="Describe">描述需求</span></li><li class="sep" aria-hidden="true"></li><li data-s="1"><i>1</i><span data-en="Import">导入</span></li><li class="sep" aria-hidden="true"></li><li data-s="2"><i>2</i><span data-en="Screen">初筛</span></li><li class="sep" aria-hidden="true"></li><li data-s="3"><i>3</i><span data-en="Score">打分</span></li><li class="sep" aria-hidden="true"></li><li data-s="4"><i>4</i><span data-en="Outreach">话术</span></li></ol><span class="dtag" data-en="Sample data¹ · 2-tier pull-out organizer · US">示例数据¹ · 双层可抽拉置物架 · 美区</span></div>
 <div class="dbody" id="dBody">
@@ -688,7 +688,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ab .lead{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:36em;margin-top:24px}
 .demoVid{margin:40px 0 0;border-radius:28px;overflow:hidden;background:#fff;aspect-ratio:1280/660;box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.08)}.demoVid video{width:100%;height:100%;display:block;object-fit:cover}.demoVid figcaption{display:none}
 .author{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:40px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}.author b{font-size:19px;display:block}.author span,.author small{display:block;color:var(--mute);font-size:13px}@media(max-width:820px){.author{grid-template-columns:minmax(0,1fr)}}
-.princ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
+.princ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:64px}
 .princ div{background:var(--alt);border-radius:28px;padding:30px}
 .princ small{font-size:12px;color:var(--mute);font-weight:600}.princ h3{font-size:22px;margin:10px 0 8px}.princ p{font-size:15px;color:var(--mute);margin:0}
 @media(max-width:820px){.princ{grid-template-columns:minmax(0,1fr)}}
@@ -762,13 +762,13 @@ footer .wrap,.gfoot .wrap{display:flex;justify-content:space-between;gap:10px;fl
 <div class="princ fade">
 <div><small data-en="Principle 01">设计原则 01</small><h3 data-en="Views, not followers">看播放，不看粉丝</h3><p data-en="Follower counts drift. Screening uses recent median views and posting frequency to judge what a creator can sell today.">粉丝量容易失真。初筛用近期播放中位数和更新频率，判断达人当下真实的带货能力。</p></div>
 <div><small data-en="Principle 02">设计原则 02</small><h3 data-en="AI ranks, people decide">AI 排序，人来拍板</h3><p data-en="AI scores only decide who to look at first. Whether to work with someone, and whether to send a message, always needs a human. The agent never mass-messages.">AI 打分只决定先看谁。是否合作、是否发送话术，都需要人工确认，Agent 不会自动群发。</p></div>
-<div><small data-en="Principle 03">设计原则 03</small><h3 data-en="Turn human calls into rules">人工经验沉淀成规则</h3><p data-en="Every time a person overrules the AI, the reason is logged. Reasons that keep coming back become new rules, moved up into screening.">每次人工推翻 AI 的判断都记下原因；反复出现的原因被写成新规则，前移到初筛。</p></div>
 </div>
 </div></section>
 
 <section class="band"><div class="wrap">
 <h2 class="fade" data-en="Iterations. <span>Each version came from a finding.</span>">迭代记录。<span>每一版都来自一个发现。</span></h2>
 <div class="tline fade" id="tline"></div>
+<p id="tlNote" style="font-size:13px;color:#6e6e73;margin:28px 0 0"></p>
 <figure class="v8fig fade"><div class="v8txt"><small data-en="Version 3 · before and after">第 3 版 · 前后对比</small><h3 data-en="Same list, before and after the rule.">同一份名单，规则上线前后。</h3><p data-en="Before, two competitor brand accounts met the view and fit bars and went straight to scoring. Once written up as rule V8, they are removed in the first step, with the matched brand word shown.">上线前，两个竞品品牌的矩阵号播放和契合度都达标，顺利进入复筛；写成规则 V8 后，它们在第一步就被淘汰，并写明命中的品牌词。</p><p class="small mute" data-en="Screenshot of the running page · sample data (interface in Chinese)">网页实际运行截图 · 示例数据</p></div><img src="v8-compare.png" alt="规则 V8 上线前后，Riley’s stylish nest 和 Yara Home 的初筛状态从进入复筛变为淘汰" loading="lazy" width="788" height="602" onerror="this.closest('figure').hidden=true"></figure>
 </div></section>
 
@@ -1489,7 +1489,6 @@ function renderFindings(){
  const cards=[
   [tx('M1 品类洞察','M1 Category insight'),tx('先拍乱，再拍整齐。','Show the mess, then the tidy.'),tx(`${H.length} 条家居爆款中，第 1 秒就出现乱、脏、旧画面的 Before/After 视频，播放中位数是没有对比视频的 ${(ba/nb).toFixed(1)} 倍。`,`Across ${H.length} home-category hits, videos that open on a messy, dirty or worn “before” shot get ${(ba/nb).toFixed(1)}× the median views of videos without a before/after.`),`<div class="mini">${bar(tx('有前后对比','Before/after'),ba,ba,1)}${bar(tx('没有','Without'),nb,ba,0)}</div><p class="tiny" style="margin-top:10px">${tx(`样本 ${H.filter(h=>h[2]).length} 条 vs ${H.filter(h=>!h[2]).length} 条，方向参考。`,`${H.filter(h=>h[2]).length} vs ${H.filter(h=>!h[2]).length} videos; directional only.`)}</p>`],
   [tx('M1 开头类型','M1 Opening types'),tx('只举着产品，最难火。','Just holding the product rarely works.'),tx(`“${low[0]}”开头 ${low[2]} 条，播放中位数 ${w(low[1])}，在所有开头类型中最低。Brief 里把它列为避免项。`,`The “${hk(low[0])}” opening (${low[2]} videos) has the lowest median views of any type, ${w(low[1])}. Briefs list it as one to avoid.`),`<div class="mini">${HK.map(([k,v])=>bar(hk(k),v,HK[0][1],k===low[0])).join('')}</div>`],
-  [tx('M3 复筛 · AI 校准','M3 Scoring · AI calibration'),c?(c.est>c.man?tx('AI 打分偏乐观。','AI scores run high.'):tx('AI 打分偏保守。','AI scores run low.')):tx('等待人工确认。','Waiting for human review.'),c?tx(`${c.n} 位达人人工看完视频后，平均分从 AI 预估的 ${c.est.toFixed(1)} 变为 ${c.man.toFixed(1)}，结论一致 ${c.agree} 位；${c.dims[0][0]}维度偏差最大。AI 只负责排序，人来决定。`,`After watching videos for ${c.n} creators, the average moved from the AI estimate of ${c.est.toFixed(1)} to ${c.man.toFixed(1)}; ${c.agree} verdicts matched. ${({'内容':'Content','场景':'Setting','受众':'Audience'})[c.dims[0][0]]} had the largest gap. AI ranks; people decide.`):tx('人工确认达人后，这里会算出 AI 预估和人工判断的偏差。','Once creators are reviewed, this shows the gap between AI estimates and human scores.'),c?`<div class="big">${c.est.toFixed(1)} → ${c.man.toFixed(1)}</div>`:''],
   [tx('M2 初筛','M2 Screening'),tx('人工发现，沉淀成规则。','A human catch, turned into a rule.'),tx(`人工识别出竞品 UFORU 的品牌矩阵号后，把它写成规则 V8 并提前到初筛：当前名单里自动拦下 ${v8} 个竞品号。`,`After a person spotted competitor UFORU’s brand accounts, it became rule V8 in screening. It now blocks ${v8} competitor accounts in this list automatically.`),`<span class="pill p-out">${tx('V8 竞品品牌号 · 初筛自动淘汰','V8 competitor account · removed in screening')}</span>`],
   [tx('M4 建联','M4 Outreach'),nr&&es/nr>=.4?tx('接近一半候选说西语。','Nearly half the shortlist speaks Spanish.'):tx('双语话术。','Bilingual messages.'),nr?tx(`复筛候选 ${nr} 位中，${es} 位简介是西班牙语（${pct(es/nr,0)}），所以话术和 Brief 都做了英语、西语两版。`,`${es} of ${nr} shortlisted creators (${pct(es/nr,0)}) write their bio in Spanish, so messages and briefs come in English and Spanish.`):tx('话术和 Brief 都有英语、西语两版。','Messages and briefs come in English and Spanish.'),`<div class="big">EN · ES</div>`],
   [tx('M6 复盘','M6 Review'),B?(B.top?tx(`${B.top}最常见。`,'One weak spot dominates.'):tx('每位达人的短板不同。','Each creator falls short somewhere different.')):tx('点击低，问题在视频里。','Low clicks point to the video.'),B?tx(`${B.n} 位达人整体点击率 ${pct(bt.clicks/bt.views,2)}、下单率 ${pct(bt.orders/bt.clicks,1)}，整体 ROI ${bt.cost?(bt.gmv/bt.cost).toFixed(1):'—'}。${B.sample?'（模拟数据）':''}`,`Across ${B.n} creators: click rate ${pct(bt.clicks/bt.views,2)}, order rate ${pct(bt.orders/bt.clicks,1)}, ROI ${bt.cost?(bt.gmv/bt.cost).toFixed(1):'—'}.${B.sample?' (simulated)':''}`):tx('按“播放 → 互动 → 点击 → 订单”定位第一个掉下去的环节。','Walks views → engagement → clicks → orders to find the first drop.'),`<div class="big">${B&&bt.cost?'ROI '+(bt.gmv/bt.cost).toFixed(1):'1% × 3%'}</div><p class="tiny">${tx('参考值：点击率 1%、下单率 3%（经验值，非品牌真实数据）。','Benchmarks: 1% click rate, 3% order rate (rules of thumb, not real brand data).')}</p>`]];
@@ -1628,7 +1627,7 @@ function computePersona(){
   return{id,name:String(row.name).split(/[|｜]/)[0].trim(),list:row.listLabel||row.list,fans:row.fans,lang:SPAN.test(row.bio||'')?'ES':'EN',m,total:Math.round(total),st}}).filter(Boolean).sort((a,b)=>b.total-a.total)}
 let psTab='建联清单';
 function renderPersona(){const n=PS.length;
- $('#psH').innerHTML=tx(`人工校准的 ${n} 位达人。<span>Agent 的产出长这样。</span>`,`${n} creators reviewed by hand. <span>This is what the agent produces.</span>`);
+ $('#psH').innerHTML=tx(`人工看过视频的 ${n} 位达人。<span>Agent 的产出长这样。</span>`,`${n} creators, reviewed by hand. <span>This is what the agent produces.</span>`);
  $('#psSub').textContent=tx('每张卡片都来自人工看完视频后的打分和备注。不放头像，只显示昵称。','Each card comes from scores and notes written after watching the videos. No photos, nicknames only.');
  const G={'建联清单':r=>r.st==='优先合作'||r.st==='可合作','备选':r=>r.st==='备选','不合作':r=>r.st==='不合作','全部':()=>true};const GE={'建联清单':'Outreach list','备选':'Backup','不合作':'Not a fit','全部':'All'};
  $('#psTabs').innerHTML=Object.keys(G).map(k=>`<button role="tab" data-k="${k}" aria-selected="${psTab===k}">${tx(k,GE[k])}${k==='全部'?' '+n:''}</button>`).join('');
@@ -1656,8 +1655,18 @@ function setLang(L,first){LANG=L==='en'?'en':'zh';if(!first){try{localStorage.se
  document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title=tx('达人合作 Agent · 高欣彤','Creator Affiliate Agent · Xintong Gao');
  $$('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
  applyStatic();renderHome();renderAbout();renderFindings();renderPersona();renderFAQ();renderFoot();resetDemo();$('#wbEn').hidden=LANG!=='en'}
-function renderAbout(){const D=DEMO;if(!D)return;
- const c=D.cal;$('#tline').innerHTML=[[tx('第 1 版 · 规则初筛','V1 · Rule screening'),tx(`先用规则把名单从 ${D.total} 位缩到 ${D.cnt['进入复筛']||0} 位`,`Rules first cut the list from ${D.total} to ${D.cnt['进入复筛']||0}`),'',tx('按播放、活跃度、品类契合度过滤，每条淘汰都写明原因。','Filters on views, activity and category fit; every removal states why.')],[tx('第 2 版 · 人工校准','V2 · Human calibration'),tx('<b>发现：</b>人工看完视频后，AI 打分普遍偏乐观。','<b>Finding:</b> after watching the videos, AI scores proved too optimistic.'),c?`${c.est.toFixed(1)} → ${c.man.toFixed(1)}`:'',tx('因此把 AI 分数降为“排序参考”，加入人工确认环节，并用偏差修正待确认达人的排序。','So AI scores became a ranking aid only, a human sign-off step was added, and the bias now corrects the order of unreviewed creators.')],[tx('第 3 版 · 竞品拦截','V3 · Competitor block'),tx('<b>发现：</b>人工识别出竞品品牌的矩阵号混在名单里。','<b>Finding:</b> a person spotted a competitor’s brand accounts hiding in the list.'),'',tx(`写成规则 V8，前移到初筛自动淘汰；示例名单里拦下 ${D.v8} 个。`,`Written up as rule V8 and moved into screening; it blocks ${D.v8} in the sample list.`)],[tx('第 4 版 · 双语话术','V4 · Bilingual outreach'),tx(`<b>发现：</b>复筛候选中 ${D.es}% 的简介使用西班牙语。`,`<b>Finding:</b> ${D.es}% of shortlisted bios are in Spanish.`),'',tx('话术、拍摄 Brief 和修改意见都增加西语版本，并按语言分开统计回复率。','Messages, briefs and revision notes gained Spanish versions, and reply rates are tracked by language.')]].map(([k,h,big,p])=>`<div><small>${k}</small><h3>${h}</h3>${big?`<div class="bn">${big}</div>`:''}<p>${p}</p></div>`).join('')}
+function renderAbout(){
+ /* 迭代记录用固定快照：“默认规则 + 示例数据”、全新状态（清空 localStorage 中的示例进度和人工确认）下计算一次。
+    A 通过初筛 24 · B 进入复筛且有人工打分 7 · C AI 预估均分 77.6 · D 人工确认均分 63.0 · E 西语简介占比 42% · F 规则 V8 拦下 2。
+    不随访客的确认记录或规则改动变化；首页漏斗仍实时计算，全新状态下“通过初筛”= A。 */
+ const A=24,B=7,C='77.6',Dm='63.0',E=42,F=2;
+ $('#tline').innerHTML=[
+  [tx('第 1 版 · 规则初筛','V1 · Rule screening'),tx('<b>发现：</b>145 位达人逐个看，一天看不完。','<b>Finding:</b> 145 creators were too many to review one by one.'),'',tx(`先用播放、活跃度、品类契合度三类规则过滤，缩到 ${A} 位；每条淘汰都写明原因。`,`Filtered by views, activity and category fit down to ${A}, with a reason logged for every cut.`)],
+  [tx('第 2 版 · 人工校准','V2 · Human calibration'),tx('<b>发现：</b>人工看完视频后，AI 预估分偏高。','<b>Finding:</b> after watching the videos, AI estimates ran high.'),`${C} → ${Dm}`,tx(`进入复筛的 ${B} 位达人平均分从 ${C} 降到 ${Dm}，内容维度差得最多。因此 AI 分只用来排序，是否合作由人工确认。`,`Across the ${B} shortlisted creators, the average fell from ${C} to ${Dm}, mostly on content. So AI scores only set the order; a person confirms every partnership.`)],
+  [tx('第 3 版 · 竞品拦截','V3 · Competitor block'),tx('<b>发现：</b>名单里混着竞品品牌的矩阵号。','<b>Finding:</b> competitor brand accounts were hiding in the list.'),'',tx(`写成规则 V8，前移到初筛自动淘汰；示例名单里拦下 ${F} 个。`,`Turned into rule V8 and moved into the first screen; it blocks ${F} in the sample list.`)],
+  [tx('第 4 版 · 双语话术','V4 · Bilingual outreach'),tx(`<b>发现：</b>复筛候选中 ${E}% 的简介是西班牙语。`,`<b>Finding:</b> ${E}% of shortlisted creators write their bio in Spanish.`),'',tx('话术、拍摄 Brief 和修改意见都增加西语版本，并按语言分开统计回复率。','Added Spanish versions of outreach, briefs and revision notes, with reply rates tracked by language.')]
+ ].map(([k,h,big,p])=>`<div><small>${k}</small><h3>${h}</h3>${big?`<div class="bn">${big}</div>`:''}<p>${p}</p></div>`).join('');
+ $('#tlNote').textContent=tx('以上数字为各版本上线时，示例名单在默认规则下的结果。','Figures reflect the sample list under default rules at the time each version shipped.')}
 /* ---------- routing & motion ---------- */
 let tourSeen=store.get('tca-tour',false);
 function route(){const h=location.hash.slice(1);const v=h==='app'?'app':h==='about'?'about':'home';
