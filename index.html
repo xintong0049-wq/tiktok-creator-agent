@@ -117,6 +117,8 @@ body.home .lsw{border-color:rgba(255,255,255,.18)}body.home .lsw button[aria-pre
 .d0tags button{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:980px;padding:7px 14px;font-size:13px;cursor:pointer;min-height:34px}
 .d0tags button[aria-pressed=true]{background:#e8f1fd;border-color:#b9d6f7;color:#0071e3;font-weight:600}
 .d0tags a{font-size:13px;color:#0071e3;text-decoration:none;padding:7px 6px;align-self:center}
+.d0lang{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;margin-top:12px;font-size:12px;color:#6e6e73;padding:0 14px}.d0lang b{color:#1d1d1f;margin-right:4px}
+.d0lang button{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:980px;padding:4px 12px;font-size:12px;cursor:pointer;min-height:28px}.d0lang button[aria-pressed=true]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .d0pv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f5f5f7;border-radius:12px;padding:10px 14px;margin-top:16px;font-size:12px;color:#6e6e73;text-align:left}
 .d0pv b{color:#1d1d1f;margin-right:4px}.d0pv span{background:#fff;border:1px solid #e8e8ed;border-radius:6px;padding:2px 8px;color:#1d1d1f}
 .dboxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
@@ -1513,9 +1515,6 @@ const TAGS=[
  {k:'home',zh:'家居收纳 · 美区',en:'Home storage · US',on:()=>({}),off:()=>({anyCat:true}),
   s:o=>o?tx('美区家居收纳达人','US home-organization creators'):tx('美区达人，品类不限','US creators in any category'),
   p:o=>o?tx('品类：家居（按带货倾向）','Category: home (by sales mix)'):tx('品类：不限','Category: any')},
- {k:'lang',zh:'英语 / 西语',en:'EN / ES',on:()=>({}),off:()=>({}),
-  s:o=>o?tx('英语或西语都行','English or Spanish'):'',
-  p:o=>o?tx('话术：EN / ES 两版','Messages: EN and ES'):tx('话术：EN','Messages: EN')},
  {k:'small',zh:'中小达人 · 10 万粉以内',en:'Under 100K',on:()=>({maxFans:SMALL_CAP}),off:()=>({maxFans:DEF.maxFans}),
   s:o=>o?tx(`粉丝 ${fansTxt(SMALL_CAP)}以内`,`under ${fansTxt(SMALL_CAP)} followers`):'',
   p:o=>tx(`粉丝上限 ${fansTxt(o?SMALL_CAP:DEF.maxFans)}`,`Follower cap ${fansTxt(o?SMALL_CAP:DEF.maxFans)}`)},
@@ -1528,7 +1527,8 @@ const TAGS=[
  {k:'active',zh:`只要近 ${DEF.pendDays} 天活跃`,en:`Active in last ${DEF.pendDays} days`,on:()=>({pendDays:DEF.pendDays}),off:()=>({pendDays:DEF.maxDays}),
   s:o=>o?tx(`近 ${DEF.pendDays} 天有更新`,`posted in the last ${DEF.pendDays} days`):'',
   p:o=>o?tx(`${DEF.pendDays} 天未更新 → 待复核`,`No post in ${DEF.pendDays} days → review`):tx(`活跃度：只按 ${DEF.maxDays} 天淘汰线`,`Activity: only the ${DEF.maxDays}-day cut`)}];
-const SENT_ORDER=['home','lang','small','views','active','comp'];
+const SENT_ORDER=['home','small','views','active','comp'];
+let DLANG=new Set(['en','es']);/* outreach language only: not a screening rule */
 const BASE_PV=()=>[tx(`播放 < ${DEF.vetoViews} 淘汰`,`Views < ${DEF.vetoViews} removed`),tx(`${DEF.maxDays} 天未更新淘汰`,`No post in ${DEF.maxDays} days removed`),tx(`直播 ≥ ${DEF.liveSess} 场 → 待复核`,`≥ ${DEF.liveSess} live streams → review`)];
 let SEL=new Set(['home','views','active','comp']);
 const demoCfg=sel=>{const c={...DEF};TAGS.forEach(g=>Object.assign(c,sel.has(g.k)?g.on():g.off()));return c};
@@ -1540,14 +1540,16 @@ function demoFor(sel){const k=[...sel].sort().join('|');if(DCACHE[k])return DCAC
 function renderD0(){
  const G=k=>TAGS.find(g=>g.k===k);const parts=SENT_ORDER.map(k=>G(k).s(SEL.has(k))).filter(Boolean);
  const sentence=parts.join(tx('，',', '))+tx('。','.');
- const pv=[...['home','small','views','active','comp','lang'].map(k=>G(k).p(SEL.has(k))),...BASE_PV()];
+ const pv=[...['home','small','views','active','comp'].map(k=>G(k).p(SEL.has(k))),...BASE_PV()];
  $('#dBody').innerHTML=`<div class="d0"><h3>${tx('一句话告诉 Agent，你要找什么样的达人','Tell the agent who you’re looking for')}</h3><p class="d0s">${tx('选几个条件，Agent 会换成对应的筛选规则，再跑完四步。','Pick a few filters. The agent turns them into screening rules and runs all four steps.')}</p>
  <div class="d0box"><div class="d0txt" id="d0Txt" role="textbox" aria-readonly="true" aria-describedby="d0Note" aria-label="${tx('需求描述（由所选条件自动生成）','Request (built from the selected filters)')}">${esc(sentence)}</div><div class="d0row"><span id="d0Note">${tx('预设条件 · 在浏览器本地运行 · 无需登录','Preset filters · runs in your browser · no sign-up')}</span><button class="btn" id="dGo">▶ ${tx('按这个条件跑一遍','Run with these filters')}</button></div></div>
  <div class="d0tags" id="d0Tags">${TAGS.map(g=>`<button type="button" data-k="${g.k}" aria-pressed="${SEL.has(g.k)}">${tx(g.zh,g.en)}</button>`).join('')}<a href="#app" id="d0Custom">+ ${tx('自定义规则','Custom rules')}</a></div>
- <div class="d0pv" id="d0Pv"><b>${tx('将套用：','Will apply:')}</b>${pv.map(x=>`<span>${esc(x)}</span>`).join('')||`<span>${tx('无额外条件','No extra filters')}</span>`}</div></div>`;
+ <div class="d0pv" id="d0Pv"><b>${tx('将套用：','Will apply:')}</b>${pv.map(x=>`<span>${esc(x)}</span>`).join('')||`<span>${tx('无额外条件','No extra filters')}</span>`}</div>
+ <div class="d0lang" id="d0Lang"><b>${tx('话术语言：','Outreach language:')}</b>${[['en','English'],['es','Español']].map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${DLANG.has(k)}">${l}</button>`).join('')}</div></div>`;
  $('#dGo').addEventListener('click',playDemo);
  $('#d0Tags').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;SEL.has(k)?SEL.delete(k):SEL.add(k);renderD0();$(`#d0Tags button[data-k="${k}"]`)?.focus()});
  $('#d0Custom').addEventListener('click',()=>setTimeout(()=>goTab('p1'),0));
+ $('#d0Lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;const k=b.dataset.l;if(DLANG.has(k)){if(DLANG.size>1)DLANG.delete(k)}else DLANG.add(k);$$('#d0Lang button').forEach(x=>x.setAttribute('aria-pressed',DLANG.has(x.dataset.l)))});
 }
 function resetDemo(){dRun++;$$('#dSteps li[data-s]').forEach(li=>{const s=+li.dataset.s;li.className=s===0?'on':'';li.querySelector('i').textContent=s});
  $('#dStatus').textContent=tx('无需登录 · 不会联系任何真实达人','No sign-up · never contacts real creators');$('#dBarW').hidden=true;$('#dRight').textContent=tx('约 20 秒','About 20 s');
@@ -1571,7 +1573,7 @@ let dRun=0;
 const countUp=(el,to,ms)=>{if(!el)return;const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;if(fast){el.textContent=to;return}const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 function dStep(n,txt,pct){$$('#dSteps li[data-s]').forEach(li=>{const s=+li.dataset.s;li.className=s<n?'done':s===n?'on':'';li.querySelector('i').textContent=s<n?'✓':s});$('#dStatus').innerHTML=n>4?txt:`<span class="live">${esc(txt)}</span>`;$('#dBarW').hidden=false;$('#dBar').style.width=pct+'%'}
 async function playDemo(){
- const my=++dRun,t0=Date.now(),D=demoFor(SEL),fast=matchMedia('(prefers-reduced-motion:reduce)').matches,two=SEL.has('lang');
+ const my=++dRun,t0=Date.now(),D=demoFor(SEL),fast=matchMedia('(prefers-reduced-motion:reduce)').matches,two=DLANG.size>1,L0=DLANG.has('en')?'en':'es';
  const W=ms=>new Promise(r=>setTimeout(r,fast?Math.min(ms,120):ms));const ok=()=>my===dRun;const body=$('#dBody');
  $('#dRight').textContent='';$('#dBarW').hidden=false;
  dStep(1,tx(`Agent 正在读取 ${D.lists} 份名单并去重…`,`Reading ${D.lists} lists and removing duplicates…`),8);
@@ -1595,7 +1597,7 @@ async function playDemo(){
  const v=D.top[0]||{name:'—',total:0,id:''};const P=PERSONA[v.id];const note=tx(v.note||'',P?P.r[1]:'');
  body.innerHTML=`<div class="dfin"><div><div class="row" style="justify-content:space-between;margin-bottom:12px"><b style="font-size:17px">${tx('建联话术草稿','Outreach draft')}</b>${two?`<span class="lang" id="dLang"><button aria-pressed="true" data-l="en">English</button><button aria-pressed="false" data-l="es">Español</button></span>`:''}</div><div class="dmsg"><div class="to"><span>TO · VANESSA</span><span>${tx('第 1 段 · 初次建联','Stage 1 · first contact')}</span></div><span id="dMsgT"></span></div><p class="small" style="color:#6e6e73;margin-top:12px">${tx('后续：到货提醒 · 催拍 · 发布后','Next: delivery · nudge · post-publish')}　<a class="lnk" href="#app" id="dEdit">${tx('在工作台编辑 ›','Edit in workbench ›')}</a></p></div>
  <div class="dcard" id="dCard"><div class="k">${tx('需要你确认','Your call')}</div><h4>${tx(`优先合作 ${esc(v.name)}？`,`Prioritize ${esc(v.name)}?`)}</h4><p>${tx(`综合分 ${v.total}，排名第 1。`,`Overall score ${v.total}, ranked #1. `)}${esc(note)}${note?tx('。','.'):''}</p><p>${tx('AI 分数只用于排序，最终是否合作由你决定。','AI scores only set the order. Whether to work together is your decision.')}</p><div class="row2"><button class="btn grey" data-a="skip">${tx('跳过','Skip')}</button><button class="btn" data-a="ok">${tx('确认合作','Confirm')}</button></div><p style="font-size:12px;margin-top:12px">${tx('确认后不会自动发送，话术需要你复制后逐条私信。','Nothing is sent automatically. You copy the message and DM each creator yourself.')}</p></div></div>`;
- const setL=L=>{$('#dMsgT').textContent=demoMsg(L);$$('#dLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))};setL('en');
+ const setL=L=>{$('#dMsgT').textContent=demoMsg(L);$$('#dLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))};setL(L0);
  $('#dLang')?.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setL(b.dataset.l)});
  $('#dEdit').addEventListener('click',()=>{setTimeout(()=>{fillOutreach();if([...$('#oCreator').options].some(o=>o.value==='nessrose05')){$('#oCreator').value='nessrose05';loadPerson()}showTab('p3')},0)});
  await W(1400);if(!ok())return;$('#dCard').classList.add('in');
