@@ -1663,7 +1663,7 @@ function renderFAQ(){const D=DEMO;const n=D?D.total:145;
 function renderFoot(){const html=`<div class="wrap"><span class="fl"><img class="wm wm-l" src="wordmark.svg" alt="CREATOR AGENT" height="14"><img class="wm wm-d" src="wordmark-white.svg" alt="CREATOR AGENT" height="14"><span>${tx('TikTok 达人营销 Agent','TikTok Creator Marketing Agent')}</span></span><span class="fr"><a href="#about">${tx('项目说明 ›','About ›')}</a> · <button type="button" data-lang="${LANG==='en'?'zh':'en'}">${LANG==='en'?'中文 ›':'English ›'}</button></span></div>`;$$('[data-foot]').forEach(f=>f.innerHTML=html)}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)setLang(b.dataset.lang)});
 function applyStatic(){$$('[data-en]').forEach(el=>{if(!('zh' in el.dataset))el.dataset.zh=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.zh})}
-function setLang(L,first){LANG=L==='en'?'en':'zh';if(!first){try{localStorage.setItem('tca-lang',LANG)}catch{}try{const u=new URL(location.href);if(LANG==='en')u.searchParams.set('lang','en');else u.searchParams.delete('lang');history.replaceState(null,'',u)}catch{}}
+function setLang(L,first){LANG=L==='en'?'en':'zh';if(!first){try{localStorage.setItem('tca-lang',LANG)}catch{}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(null,'',u)}}catch{}}
  document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title=tx('TikTok 达人营销 Agent','TikTok Creator Marketing Agent');
  $$('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
  applyStatic();renderHome();renderAbout();renderFindings();renderPersona();renderFAQ();renderFoot();resetDemo();$('#wbEn').hidden=LANG!=='en'}
