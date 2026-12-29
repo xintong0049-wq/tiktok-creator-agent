@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TikTok 达人营销 Agent</title>
+<title>CreatorFlow AI：TikTok 达人营销全流程工具</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-<meta property="og:title" content="TikTok 达人营销 Agent · TikTok Shop 达人筛选与合作">
+<meta property="og:title" content="CreatorFlow AI：TikTok 达人营销全流程工具">
 <meta property="og:description" content="导入名单，筛选交给 Agent。最终决定，仍由你来做。约 20 秒看完一轮演示。">
 <meta property="og:image" content="https://tiktok-creator-agent.vercel.app/og.png">
 <meta property="og:url" content="https://tiktok-creator-agent.vercel.app/">
-<meta name="claude:search" content="TikTok 达人营销 Agent：一个 TikTok Shop 带货达人筛选与合作工具，也是作者的 AI 项目作品集。首页可以用示例名单自动演示导入、初筛、四维打分和话术生成四步，最后停在需要人工确认的卡片；工作台可以导入自己的达人表格、调规则、人工打分、生成英语或西语话术和拍摄 Brief、跟进和复盘；项目说明页讲设计原则和迭代记录。黑色首屏、白色圆角演示区，风格接近苹果官网。">
+<meta name="claude:search" content="CreatorFlow AI，TikTok 达人营销全流程工具：一个 TikTok Shop 带货达人筛选与合作工具，也是作者的 AI 项目作品集。首页可以用示例名单自动演示导入、初筛、四维打分和话术生成四步，最后停在需要人工确认的卡片；工作台可以导入自己的达人表格、调规则、人工打分、生成英语或西语话术和拍摄 Brief、跟进和复盘；项目说明页讲设计原则和迭代记录。黑色首屏、白色圆角演示区，风格接近苹果官网。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#000);--alt:light-dark(#f5f5f7,#111113);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e8e8ed,#2c2c2e);--blue:light-dark(#0071e3,#2997ff);--soft:light-dark(#e8e8ed,#2c2c2e);--green:var(--blue);--orange:var(--ink);--red:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -67,7 +67,7 @@ body.home .lsw{border-color:rgba(255,255,255,.18)}body.home .lsw button[aria-pre
 .split+div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
 </style>
 <nav class="nav"><div class="in">
-<a class="brand" href="#" aria-label="TikTok 达人营销 Agent"><svg class="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L21.2 21h-4.4L12 10.6 7.2 21H2.8z"/><circle cx="12" cy="17.6" r="2.2"/></svg><span class="bt" data-en="TikTok Creator Marketing Agent">TikTok 达人营销 Agent</span></a>
+<a class="brand" href="#" aria-label="CreatorFlow AI"><svg class="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L21.2 21h-4.4L12 10.6 7.2 21H2.8z"/><circle cx="12" cy="17.6" r="2.2"/></svg><span class="bt">CreatorFlow AI</span></a>
 <div class="links"><a href="#" data-v="home" data-en="Try it">体验</a><a href="#app" data-v="app" data-en="Workbench">工作台</a><a href="#about" data-v="about" data-en="About">项目说明</a></div>
 <div class="lsw" role="group" aria-label="语言 / Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 </div></nav>
@@ -159,7 +159,7 @@ body.home .lsw{border-color:rgba(255,255,255,.18)}body.home .lsw button[aria-pre
 </style>
 <section class="hero">
 <div class="htags"><span class="htag"><i></i>US · Home &amp; Storage</span><span class="htag">TikTok Shop · Creator Affiliate</span></div>
-<h1 data-en="Creator Marketing <span class=&quot;grad&quot;>Agent</span>">达人营销 <span class="grad">Agent</span></h1>
+<h1>CreatorFlow <span class="grad">AI</span></h1>
 <p class="sub" data-en="Import a creator list. The agent screens it.<br>You make the final call.">导入名单，筛选交给 Agent。<br>最终决定，仍由你来做。</p>
 <div class="hstats"><div><b id="hs1">145</b><span data-en="real US creators collected">位真实采集的美区达人</span></div><div><b>6</b><span data-en="modules, one pipeline">个模块，一条流水线</span></div><div><b id="hs3">—</b><span data-en="creators scored by hand after watching">位达人人工看完视频打分</span></div><div><b>EN · ES</b><span data-en="bilingual outreach &amp; briefs">双语话术与 Brief</span></div></div>
 <div class="demo" id="demo" aria-live="polite">
@@ -761,7 +761,7 @@ footer .wrap,.gfoot .wrap{display:flex;justify-content:space-between;gap:10px;fl
 <div class="eb" data-en="About this project">项目说明</div>
 <h1 data-en="Why I built this agent,<br><span>and how it got better, step by step.</span>">为什么做这个 Agent，<br><span>以及它是怎么一步步变好的。</span></h1>
 <p class="lead" data-en="Creator BDs pick sample-worthy accounts out of huge lists every day, mostly on gut feel that’s hard to reuse. I broke that judgment into six modules: the agent handles what can be automated, and people keep the calls that need judgment.">达人 BD 每天要从大量账号里挑出值得寄样的人，筛选规则大多靠经验，难以复用。我把这套判断拆成六个模块：能自动化的交给 Agent，需要判断的留给人。</p>
-<figure class="demoVid fade" id="demoVid"><video src="agent-demo.mp4" poster="agent-demo.jpg" muted loop playsinline preload="none" aria-label="TikTok 达人营销 Agent 首页演示录屏"></video><figcaption>首页演示录屏 · 约 15 秒</figcaption></figure>
+<figure class="demoVid fade" id="demoVid"><video src="agent-demo.mp4" poster="agent-demo.jpg" muted loop playsinline preload="none" aria-label="CreatorFlow AI 首页演示录屏"></video><figcaption>首页演示录屏 · 约 15 秒</figcaption></figure>
 <div class="princ fade">
 <div><small data-en="Principle 01">设计原则 01</small><h3 data-en="Views, not followers">看播放，不看粉丝</h3><p data-en="Follower counts drift. Screening uses recent median views and posting frequency to judge what a creator can sell today.">粉丝量容易失真。初筛用近期播放中位数和更新频率，判断达人当下真实的带货能力。</p></div>
 <div><small data-en="Principle 02">设计原则 02</small><h3 data-en="AI ranks, people decide">AI 排序，人来拍板</h3><p data-en="AI scores only decide who to look at first. Whether to work with someone, and whether to send a message, always needs a human. The agent never mass-messages.">AI 打分只决定先看谁。是否合作、是否发送话术，都需要人工确认，Agent 不会自动群发。</p></div>
@@ -1629,7 +1629,7 @@ function renderHome(){const D=DEMO;if(!D)return;
  $('#g6').innerHTML=G6.map(([ic,m,n,d,a,la,lh])=>`<article><div class="ico"><svg viewBox="0 0 24 24">${ic}</svg></div><small>${m}</small><h3>${tx(...n)}</h3><p>${tx(...d)}</p><div class="split"><i class="a" style="width:${a}%"></i><i class="h" style="width:${100-a}%"></i></div><div><span>${tx(...la)}</span><span>${tx(...lh)}</span></div></article>`).join('');
  const vt=$('#vThumb');if(vt)vt.setAttribute('aria-label',tx('播放 15 秒完整流程录屏','Play the 15-second walkthrough'));
 }
-$('#vThumb').addEventListener('click',()=>{const v=document.createElement('video');v.src='agent-demo.mp4';v.poster='agent-demo.jpg';v.controls=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.setAttribute('aria-label',tx('TikTok 达人营销 Agent 完整流程录屏','TikTok Creator Marketing Agent walkthrough'));$('#vThumb').replaceWith(v);v.play?.()?.catch?.(()=>{})});
+$('#vThumb').addEventListener('click',()=>{const v=document.createElement('video');v.src='agent-demo.mp4';v.poster='agent-demo.jpg';v.controls=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.setAttribute('aria-label',tx('CreatorFlow AI 完整流程录屏','CreatorFlow AI walkthrough'));$('#vThumb').replaceWith(v);v.play?.()?.catch?.(()=>{})});
 /* ---------- about: personas, FAQ ---------- */
 const PERSONA={
  nessrose05:{t:[['50+ 女性口播','50+ talking head'],['厨房浴室实拍','Kitchen & bath'],['讲解清晰','Clear demos']],r:['做过米桶爆款（置顶 120 万播放），讲解清晰','Rice-bin hit (1.2M pinned), clear explainer']},
@@ -1669,11 +1669,11 @@ function renderFAQ(){const D=DEMO;const n=D?D.total:145;
  $('#faqList').innerHTML=Q.map(([q,qe,a,ae],i)=>`<details${i?'':' open'}><summary>${esc(tx(q,qe))}</summary><p>${esc(tx(a,ae))}</p></details>`).join('');
  if(SCTX&&$('#dn3txt'))$('#dn3txt').textContent=tx(`${SCTX.nMan} 位达人的内容、场景、受众打分，以及 ${SAMPLE.hooks.length} 条公开家居类爆款视频的前 3 秒拆解，由作者逐条看视频完成，仅作方向参考。`,`Content, setting and audience scores for ${SCTX.nMan} creators, plus first-3-second breakdowns of ${SAMPLE.hooks.length} public home-category hits, done by the author video by video. For direction only.`);
 }
-function renderFoot(){const html=`<div class="wrap"><span class="fl"><img class="wm wm-l" src="wordmark.svg" alt="CREATOR AGENT" height="14"><img class="wm wm-d" src="wordmark-white.svg" alt="CREATOR AGENT" height="14"><span>${tx('TikTok 达人营销 Agent','TikTok Creator Marketing Agent')}</span></span><span class="fr"><a href="#about">${tx('项目说明 ›','About ›')}</a> · <button type="button" data-lang="${LANG==='en'?'zh':'en'}">${LANG==='en'?'中文 ›':'English ›'}</button></span></div>`;$$('[data-foot]').forEach(f=>f.innerHTML=html)}
+function renderFoot(){const html=`<div class="wrap"><span class="fl"><img class="wm wm-l" src="wordmark.svg" alt="CREATORFLOW AI" height="14"><img class="wm wm-d" src="wordmark-white.svg" alt="CREATORFLOW AI" height="14"><span>${tx('CreatorFlow AI：TikTok 达人营销全流程工具','CreatorFlow AI: End-to-end TikTok creator marketing')}</span></span><span class="fr"><a href="#about">${tx('项目说明 ›','About ›')}</a> · <button type="button" data-lang="${LANG==='en'?'zh':'en'}">${LANG==='en'?'中文 ›':'English ›'}</button></span></div>`;$$('[data-foot]').forEach(f=>f.innerHTML=html)}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)setLang(b.dataset.lang)});
 function applyStatic(){$$('[data-en]').forEach(el=>{if(!('zh' in el.dataset))el.dataset.zh=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.zh})}
 function setLang(L,first){LANG=L==='en'?'en':'zh';if(!first){try{localStorage.setItem('tca-lang',LANG)}catch{}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(null,'',u)}}catch{}}
- document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title=tx('TikTok 达人营销 Agent','TikTok Creator Marketing Agent');
+ document.documentElement.lang=LANG==='en'?'en':'zh-CN';document.title=tx('CreatorFlow AI：TikTok 达人营销全流程工具','CreatorFlow AI: End-to-end TikTok creator marketing');
  $$('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
  applyStatic();renderHome();renderAbout();renderFindings();renderPersona();renderFAQ();renderFoot();resetDemo();$('#wbEn').hidden=LANG!=='en'}
 function renderAbout(){
